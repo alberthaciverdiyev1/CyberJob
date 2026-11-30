@@ -67,6 +67,7 @@ public async Task<List<VacancyListDto>> GetListAsync(VacancyFilterParams @params
     return vacancies.Select(v => new VacancyListDto
     {
         Id = v.Id,
+        Slug = v.Slug,
         Name = v.Name.Translate(@params.Lang),
         Salary = FormatSalary(v.MinSalary, v.MaxSalary, translationService.Get("vacancy.salary.negotiable", @params.Lang)),
         ViewCount = v.ViewCount,
@@ -138,9 +139,15 @@ private IQueryable<Vacancy> BuildBaseQuery(VacancyFilterParams @params)
             .CountAsync(v => v.IsActive && v.DeletedAt == null && v.ExpireDate < DateTime.UtcNow);
     }
 
-    public async Task<VacancyDetailDto?> GetByIdAsync(int id, string lang = "az")
+    public Task<VacancyDetailDto?> GetByIdAsync(int id, string lang = "az")
+        => GetDetailAsync(context.Vacancies.Where(v => v.Id == id), lang);
+
+    public Task<VacancyDetailDto?> GetBySlugAsync(string slug, string lang = "az")
+        => GetDetailAsync(context.Vacancies.Where(v => v.Slug == slug), lang);
+
+    private async Task<VacancyDetailDto?> GetDetailAsync(IQueryable<Vacancy> filter, string lang)
     {
-        var vacancy = await context.Vacancies
+        var vacancy = await filter
             .Include(v => v.Company)
             .Include(v => v.City)
             .Include(v => v.Category)
@@ -148,17 +155,18 @@ private IQueryable<Vacancy> BuildBaseQuery(VacancyFilterParams @params)
             .ThenInclude(vf => vf.Filter!)
                 .ThenInclude(f => f.Parent)
             .AsNoTracking()
-            .FirstOrDefaultAsync(v => v.Id == id && v.DeletedAt == null && v.IsActive && v.ExpireDate >= DateTime.UtcNow);
+            .FirstOrDefaultAsync(v => v.DeletedAt == null && v.IsActive && v.ExpireDate >= DateTime.UtcNow);
 
         if (vacancy == null) return null;
 
         await context.Vacancies
-            .Where(x => x.Id == id)
+            .Where(x => x.Id == vacancy.Id)
             .ExecuteUpdateAsync(s => s.SetProperty(b => b.ViewCount, b => b.ViewCount + 1));
 
         return new VacancyDetailDto
         {
             Id = vacancy.Id,
+            Slug = vacancy.Slug,
             Name = vacancy.Name.Translate(lang),
             Description = vacancy.Description.Translate(lang),
             Requirements = vacancy.Requirements.Translate(lang),

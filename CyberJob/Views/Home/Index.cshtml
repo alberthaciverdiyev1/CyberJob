@@ -145,7 +145,7 @@
          class="w-full max-w-[1600px] mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8 sm:mb-20">
         @foreach (var vacancy in Model.PremiumVacancies)
         {
-            <a href="/vacancies/@vacancy.Id"
+            <a href="/vacancies/@vacancy.RouteKey"
                class="w-full premium-card-border min-h-[80px] flex flex-col relative group hover:-translate-y-1 transition-all dark:bg-black">
                 <div
                     class="bg-white dark:bg-black rounded-[14px] p-3 md:p-4 h-full flex flex-col justify-between relative transition-colors border border-gray-100 dark:border-gray-800">
@@ -194,7 +194,7 @@
 
         @foreach (var vacancy in Model.LatestVacancies)
         {
-            <a href="/vacancies/@vacancy.Id"
+            <a href="/vacancies/@vacancy.RouteKey"
                class="border border-gray-300 sm:border-gray-400 dark:border-gray-700 dark:bg-[#0a0a0a] min-h-[80px] flex flex-col relative px-3 sm:p-4 transition-all hover:-translate-y-1 shadow-sm rounded-2xl">
                 <div class="flex items-start gap-2.5 my-2 sm:mt-3 overflow-hidden">
                     <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">

@@ -1,6 +1,7 @@
+using CyberJob.DTOs;
 using CyberJob.Models;
 using CyberJob.Services;
-using CyberJob.ViewModels; 
+using CyberJob.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CyberJob.Controllers;
@@ -48,12 +49,28 @@ public class VacancyController(
 
         return View(model);
     }
+    // Eski (slug'sız) vakansiyalar: /vacancies/123
     [HttpGet("{Id:int}")]
     public async Task<IActionResult> Details(int id, [FromQuery] string? lang = null)
     {
         lang ??= languageService.GetCurrentLanguage();
         var vacancy = await vacancyService.GetByIdAsync(id, lang);
 
+        return await DetailsView(vacancy, lang);
+    }
+
+    // Yeni vakansiyalar: /vacancies/mesuliyyetli-proqramci
+    [HttpGet("{slug}")]
+    public async Task<IActionResult> DetailsBySlug(string slug, [FromQuery] string? lang = null)
+    {
+        lang ??= languageService.GetCurrentLanguage();
+        var vacancy = await vacancyService.GetBySlugAsync(slug, lang);
+
+        return await DetailsView(vacancy, lang);
+    }
+
+    private async Task<IActionResult> DetailsView(VacancyDetailDto? vacancy, string lang)
+    {
         if (vacancy == null)
         {
             return NotFound();
@@ -67,7 +84,7 @@ public class VacancyController(
         });
 
         // Filter out the current vacancy from similar list
-        similarVacancies = similarVacancies.Where(v => v.Id != id).ToList();
+        similarVacancies = similarVacancies.Where(v => v.Id != vacancy.Id).ToList();
 
         VacancyDetailsVM model = new()
         {
@@ -75,6 +92,6 @@ public class VacancyController(
             SimilarVacancies = similarVacancies
         };
 
-        return View(model);
+        return View("Details", model);
     }
 }

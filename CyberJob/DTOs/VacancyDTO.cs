@@ -3,6 +3,11 @@
     public class VacancyListDto
     {
         public int Id { get; set; }
+        public string? Slug { get; set; }
+
+        // Yeni kayıtlarda slug, eski (slug'sız) kayıtlarda id ile URL üretilir.
+        public string RouteKey => string.IsNullOrEmpty(Slug) ? Id.ToString() : Slug;
+
         public string Name { get; set; }
         public string Salary { get; set; }
         public int ViewCount { get; set; }
