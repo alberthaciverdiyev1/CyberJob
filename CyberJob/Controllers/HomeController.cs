@@ -55,9 +55,6 @@ public class HomeController(
     [HttpGet("/not-found")]
     public IActionResult PageNotFound()
     {
-        ViewBag.OriginalPath =
-            HttpContext.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>()?.OriginalPath
-            ?? HttpContext.Request.Path.Value;
         return View();
     }
 

@@ -2,7 +2,7 @@
 @model CyberJob.Models.HomeIndexVM
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/home.css"/>
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
 }
 
 @{
@@ -84,13 +84,17 @@
     <div class="py-5 sm:py-10 bg-gray-400 w-full overflow-hidden transition-colors duration-500">
         <div class="swiper banner-swiper w-full max-w-[1440px] mx-auto px-4">
             <div class="swiper-wrapper">
-                @foreach (var banner in Model.Banners.Where(b => b.Location == "medium"))
+                @foreach (var item in Model.Banners.Where(b => b.Location == "medium").Select((b, i) => (Banner: b, Index: i)))
                 {
+                    var banner = item.Banner;
+                    // İlk banner LCP elementidir — dərhal yüklənir; qalanları lazy.
+                    var bannerLoading = item.Index == 0 ? "eager" : "lazy";
+                    var bannerPriority = item.Index == 0 ? "high" : "auto";
                     <div class="swiper-slide">
                         @if (!string.IsNullOrEmpty(banner.Link))
                         {
                             <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group rounded-[10px] overflow-hidden">
-                                <img src="@banner.Image" alt="" class="w-full h-full object-cover">
+                                <img src="@banner.Image" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
                                 <span class="absolute bottom-3 right-3 bg-white/90 text-gray-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
                                     <iconify-icon icon="ph:arrow-up-right-bold"></iconify-icon>
                                     @Localizer["banner.more"]
@@ -99,7 +103,7 @@
                         }
                         else
                         {
-                            <img src="@banner.Image" alt="" class="w-full h-full object-cover">
+                            <img src="@banner.Image" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
                         }
                     </div>
                 }
@@ -157,7 +161,7 @@
                     <div class="flex items-start gap-2.5 my-2 sm:mt-12 overflow-hidden">
                         <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
                             <img src="@vacancy.Company.Logo" alt="@vacancy.Company.Name"
-                                 class="w-full h-full object-cover"/>
+                                 loading="lazy" decoding="async" class="w-full h-full object-cover"/>
                         </div>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-sm sm:text-md font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
@@ -199,7 +203,7 @@
                 <div class="flex items-start gap-2.5 my-2 sm:mt-3 overflow-hidden">
                     <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
                         <img src="@vacancy.Company.Logo" alt="@vacancy.Company.Name"
-                             class="w-full h-full object-cover"/>
+                             loading="lazy" decoding="async" class="w-full h-full object-cover"/>
                     </div>
                     <div class="min-w-0 flex-1">
                         <h3 class="text-sm sm:text-[16px] font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
@@ -245,14 +249,14 @@
                     @foreach (var partner in Model.Partners)
                     {
                         <li>
-                            <img src="@partner.Image" class="h-10 sm:h-16 w-auto object-contain" alt=""/>
+                            <img src="@partner.Image" class="h-10 sm:h-16 w-auto object-contain" alt="" loading="lazy" decoding="async"/>
                         </li>
                     }
 
                     @foreach (var partner in Model.Partners)
                     {
                         <li>
-                            <img src="@partner.Image" class="h-10 sm:h-16 w-auto object-contain" alt=""/>
+                            <img src="@partner.Image" class="h-10 sm:h-16 w-auto object-contain" alt="" loading="lazy" decoding="async"/>
                         </li>
                     }
                 </ul>
@@ -281,7 +285,7 @@
 
         <div class="relative w-full flex flex-col items-center px-4 sm:px-10 py-3 mb-8 sm:mb-16">
             <img src="~/images/statisticBg.svg" alt=""
-                 class="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-auto opacity-70 pointer-events-none max-h-[200px] sm:max-h-none">
+                 class="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-auto opacity-70 pointer-events-none max-h-[200px] sm:max-h-none" asp-append-version="true">
 
             <div class="flex flex-wrap justify-center gap-6 sm:gap-12 mt-10 sm:mt-14 relative z-10"
                  id="stats-container">
@@ -328,7 +332,7 @@
                     <a href="@largeBanner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">
                         <img src="@largeBanner.Image"
                              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                             alt="">
+                             alt="" loading="lazy" decoding="async">
                         <span class="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 bg-white/90 text-gray-900 text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 shadow-lg">
                             <iconify-icon icon="ph:arrow-up-right-bold" class="text-[10px] sm:text-xs"></iconify-icon>
                             @Localizer["banner.more"]
@@ -339,7 +343,7 @@
                 {
                     <img src="@largeBanner.Image"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                         alt="">
+                         alt="" loading="lazy" decoding="async">
                 }
             }
 

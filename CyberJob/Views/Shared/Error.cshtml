@@ -1,53 +1,60 @@
 @{
-    ViewData["Title"] = Localizer["error.title"];
-    var exception = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+    // Bu səhifə qəsdən DB-dən, CDN-dən və layout-dan asılı deyil:
+    // 500 xətası çox vaxt bazanın əlçatmaz olduğu anda baş verir.
+    Layout = null;
 }
-
-@if (exception != null)
-{
-    <!-- TEMPORARY diagnostic: show the real exception behind this error page -->
-    <div class="max-w-4xl mx-auto mb-8 p-4 bg-red-50 dark:bg-red-950/30 border-2 border-red-300 dark:border-red-800 rounded-2xl text-left">
-        <h2 class="text-red-700 dark:text-red-300 font-bold mb-2">Hata (exception): @exception.GetType().Name</h2>
-        <p class="text-red-800 dark:text-red-200 font-mono text-sm mb-2 break-all">@exception.Message</p>
-        @if (exception.InnerException != null)
-        {
-            <p class="text-red-600 dark:text-red-400 font-mono text-xs mb-2 break-all">İç: @exception.InnerException.Message</p>
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>500 — Server xətası | CyberJob</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif;
+            background: #f9fafb;
+            color: #111827;
         }
-        <pre class="text-red-700 dark:text-red-300 font-mono text-[10px] overflow-x-auto whitespace-pre-wrap">@exception.StackTrace</pre>
-    </div>
-}
-
-<div class="min-h-[70vh] flex items-center justify-center px-4 sm:px-8">
-    <div class="text-center max-w-2xl mx-auto">
-        <!-- 500 Text -->
-        <div class="relative mb-10">
-            <div class="text-[140px] sm:text-[200px] font-black leading-none tracking-tighter select-none">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-red-500">5</span>
-                <span class="text-transparent bg-clip-text bg-gradient-to-b from-gray-300 to-gray-500 dark:from-gray-600 dark:to-gray-800">0</span>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-400">0</span>
-            </div>
-            <div class="absolute -top-4 -right-4 sm:-top-8 sm:-right-8 text-gray-200 dark:text-gray-800 select-none">
-                <iconify-icon icon="ph:warning-circle" class="text-6xl sm:text-8xl opacity-30"></iconify-icon>
-            </div>
-        </div>
-
-        <!-- Icon -->
-        <div class="flex justify-center mb-8">
-            <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-red-50 dark:bg-red-950/30 border-2 border-red-100 dark:border-red-900/50 flex items-center justify-center">
-                <iconify-icon icon="ph:wrench" class="text-6xl sm:text-7xl text-red-300 dark:text-red-700"></iconify-icon>
-            </div>
-        </div>
-
-        <!-- Message -->
-        <h1 class="text-3xl sm:text-4xl font-bold dark:text-white mb-4">@Localizer["error.title"]</h1>
-        <p class="text-gray-500 dark:text-gray-400 text-base sm:text-lg mb-2">@Localizer["error.subtitle"]</p>
-        <p class="text-gray-400 dark:text-gray-500 text-sm sm:text-base mb-10">@Localizer["error.desc"]</p>
-
-        <!-- Home Button -->
-        <a href="/"
-           class="inline-flex items-center gap-3 bg-gray-800 hover:bg-black dark:bg-gray-200 dark:hover:bg-white text-white dark:text-gray-900 font-bold px-8 py-4 rounded-2xl transition-all shadow-lg group">
-            <iconify-icon icon="ph:house-bold" class="text-xl group-hover:-translate-y-0.5 transition-transform"></iconify-icon>
-            <span>@Localizer["notfound.home"]</span>
-        </a>
-    </div>
-</div>
+        .card { max-width: 560px; width: 100%; text-align: center; }
+        .code {
+            font-size: clamp(96px, 22vw, 160px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -4px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        h1 { font-size: 26px; margin: 24px 0 12px; }
+        p { color: #6b7280; font-size: 16px; line-height: 1.6; margin: 0 0 28px; }
+        a {
+            display: inline-block;
+            background: #111827;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 14px 28px;
+            border-radius: 14px;
+        }
+        a:hover { background: #000; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="code">500</div>
+        <h1>Daxili server xətası</h1>
+        <p>Əməliyyatı yerinə yetirmək mümkün olmadı. Xəta serverdə qeydə alındı —
+            bir az sonra yenidən cəhd edin.</p>
+        <a href="/">Ana səhifəyə qayıt</a>
+    </main>
+</body>
+</html>

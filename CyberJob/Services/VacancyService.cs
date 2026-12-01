@@ -60,6 +60,8 @@ public async Task<List<VacancyListDto>> GetListAsync(VacancyFilterParams @params
         .Include(v => v.Company)
         .Include(v => v.City)
         .Include(v => v.VacancyFilters)
+        // Kolleksion Include-lar JOIN-larla çoxaldığı üçün ayrı sorğularla yüklənir.
+        .AsSplitQuery()
         .Skip((@params.Page - 1) * @params.Take)
         .Take(@params.Take)
         .ToListAsync();
@@ -154,6 +156,7 @@ private IQueryable<Vacancy> BuildBaseQuery(VacancyFilterParams @params)
             .Include(v => v.VacancyFilters)
             .ThenInclude(vf => vf.Filter!)
                 .ThenInclude(f => f.Parent)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(v => v.DeletedAt == null && v.IsActive && v.ExpireDate >= DateTime.UtcNow);
 

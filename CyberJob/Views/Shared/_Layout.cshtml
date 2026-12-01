@@ -16,18 +16,18 @@
   <link rel="icon" href="@faviconUrl">
   <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true">
 
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://code.iconify.design" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="dns-prefetch" href="https://code.iconify.design">
+  <link rel="dns-prefetch" href="https://unpkg.com">
 
-  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  @* Skriptlər render-i bloklamasın: defer ilə paralel yüklənir, DOMContentLoaded-dan əvvəl icra olunur. *@
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-        integrity="sha512-8Yc+2B1pG5s3Ww6JjfD9U3DH4S1l9rSSCvEhZw/WAt1J7T0cscQfMv7IIG2o0Mxw0n8ZWkY9DbDlVwk4P4RDbQ=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"/>
-  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
 
   @await RenderSectionAsync("Styles", required: false)
 

@@ -74,6 +74,7 @@ public class CompanyService(AppDbContext context, TranslationService translation
             .Include(c => c.Category)
             .Include(c => c.Vacancies)
             .ThenInclude(v => v.City)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.DeletedAt == null);
 

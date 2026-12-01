@@ -24,7 +24,7 @@
         }
         <div class="flex items-center gap-4 sm:gap-6 w-full sm:flex-1 sm:min-w-0">
             <div class="flex items-center justify-center overflow-hidden shrink-0 border border-gray-100 dark:border-gray-700 w-14 h-14 sm:w-20 sm:h-20 rounded-lg">
-                <img src="@vacancy.Company.Logo" class="w-full h-full object-cover" alt="@vacancy.Company.Name">
+                <img src="@vacancy.Company.Logo" class="w-full h-full object-cover" alt="@vacancy.Company.Name" loading="lazy" decoding="async">
             </div>
 
             <div class="flex flex-col justify-center min-w-0 flex-1">
@@ -65,12 +65,12 @@
                 @if (!string.IsNullOrEmpty(banner.Link))
                 {
                     <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">
-                        <img src="@banner.Image" alt="@Localizer["advertise.title"]" class="w-full h-full object-cover">
+                        <img src="@banner.Image" alt="@Localizer["advertise.title"]" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     </a>
                 }
                 else
                 {
-                    <img src="@banner.Image" alt="@Localizer["advertise.title"]" class="w-full h-full object-cover">
+                    <img src="@banner.Image" alt="@Localizer["advertise.title"]" class="w-full h-full object-cover" loading="lazy" decoding="async">
                 }
             </div>
         }

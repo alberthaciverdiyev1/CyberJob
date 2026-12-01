@@ -4,7 +4,7 @@
 
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/vacancy-details.css"/>
+    <link rel="stylesheet" href="~/css/vacancy-details.css" asp-append-version="true">
 }
 
 <main class="w-full mx-auto px-4 sm:px-6 lg:px-28 mt-8 sm:mt-16">
@@ -16,7 +16,7 @@
         <div
             class="w-full @(hasBanner ? "lg:col-span-2 h-[120px] sm:h-[170px]" : "lg:col-span-3") bg-white dark:bg-cyberGray rounded-[15px] p-5 sm:p-6 flex items-center gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
             <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">
-                <img src="@Model.Vacancy.Company.Logo" alt="Logo" class="w-full h-full object-contain">
+                <img src="@Model.Vacancy.Company.Logo" alt="Logo" class="w-full h-full object-contain" loading="eager" decoding="async">
             </div>
             <div class="min-w-0">
                 <h1 class="text-lg sm:text-xl lg:text-2xl font-bold dark:text-white break-words">@Model.Vacancy.Name</h1>
@@ -44,7 +44,7 @@
                 class="w-full max-w-[730px] lg:w-[730px] h-[120px] sm:h-[170px] rounded-[15px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
                 <img src="@(Model.Vacancy.BannerImage ?? Model.Vacancy.Company?.BannerImage ?? "")"
                      alt="@Localizer["advertise.title"]"
-                     class="w-full h-full object-cover">
+                     class="w-full h-full object-cover" loading="eager" decoding="async" fetchpriority="high">
             </div>
         }
     </div>
@@ -195,7 +195,7 @@
                     <div
                         class="flex-shrink-0 flex items-center justify-center w-[40px] sm:w-[53px] h-[50px] sm:h-[74px]">
                         <img src="~/images/robotelan.png" alt="@Localizer["common.robot"]"
-                             class="w-full h-full object-contain">
+                             class="w-full h-full object-contain" loading="lazy" decoding="async" asp-append-version="true">
                     </div>
                     <span
                         class="text-xl sm:text-base font-semibold text-black dark:text-white">@Localizer["vacancy.detail.social_title"]</span>
@@ -203,27 +203,27 @@
                 <div class="flex items-center gap-2 sm:gap-3">
                     <a href="@(await SettingHelper.Get("instagram_url"))" class="social-icon" target="_blank"
                        rel="noopener noreferrer" aria-label="Instagram">
-                        <img src="~/images/insta.png" alt="Instagram" width="24" height="24" loading="lazy">
+                        <img src="~/images/insta.png" alt="Instagram" width="24" height="24" loading="lazy" asp-append-version="true">
                     </a>
 
                     <a href="@(await SettingHelper.GetSocialUrl("telegram_number"))" class="social-icon" target="_blank"
                        rel="noopener noreferrer" aria-label="Telegram">
-                        <img src="~/images/tg.png" alt="Telegram" width="24" height="24" loading="lazy">
+                        <img src="~/images/tg.png" alt="Telegram" width="24" height="24" loading="lazy" asp-append-version="true">
                     </a>
 
                     <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))" class="social-icon" target="_blank"
                        rel="noopener noreferrer" aria-label="WhatsApp">
-                        <img src="~/images/vp.png" alt="WhatsApp" width="24" height="24" loading="lazy">
+                        <img src="~/images/vp.png" alt="WhatsApp" width="24" height="24" loading="lazy" asp-append-version="true">
                     </a>
 
                     <a href="@(await SettingHelper.Get("linkedin_url"))" class="social-icon" target="_blank"
                        rel="noopener noreferrer" aria-label="LinkedIn">
-                        <img src="~/images/linkedin.png" alt="LinkedIn" width="24" height="24" loading="lazy">
+                        <img src="~/images/linkedin.png" alt="LinkedIn" width="24" height="24" loading="lazy" asp-append-version="true">
                     </a>
 
                     <a href="@(await SettingHelper.Get("facebook_url"))" class="social-icon" target="_blank"
                        rel="noopener noreferrer" aria-label="Facebook">
-                        <img src="~/images/fbicon.png" alt="Facebook" width="24" height="24" loading="lazy">
+                        <img src="~/images/fbicon.png" alt="Facebook" width="24" height="24" loading="lazy" asp-append-version="true">
                     </a>
 
                     <a href="@(await SettingHelper.Get("tiktok_url"))" class="social-icon" target="_blank"
@@ -256,7 +256,7 @@
                    class="border border-gray-300 dark:border-gray-700 dark:bg-cyberDark flex flex-col relative p-3 sm:p-4 transition-all hover:-translate-y-1 shadow-sm rounded-2xl">
                     <div class="flex items-start gap-2.5 mb-2 overflow-hidden">
                         <div class="size-12 sm:size-14 rounded-full overflow-hidden shrink-0">
-                            <img src="@v.Company.Logo" alt="@v.Company.Name" class="w-full h-full object-cover"/>
+                            <img src="@v.Company.Logo" alt="@v.Company.Name" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
                         </div>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-sm font-bold text-black dark:text-white leading-tight truncate">@v.Name</h3>
