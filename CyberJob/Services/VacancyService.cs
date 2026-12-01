@@ -23,7 +23,7 @@ public async Task<List<VacancyListDto>> GetListAsync(VacancyFilterParams @params
     @params.Page = @params.Page < 1 ? 1 : @params.Page;
     @params.Take = @params.Take < 1 ? 15 : @params.Take;
 
-    var query = BuildBaseQuery(@params);
+    var query = await BuildBaseQueryAsync(@params);
 
     if (@params.SortBy == "today")
         query = query.Where(v => v.CreatedAt.HasValue && v.CreatedAt.Value.Date == DateTime.UtcNow.Date);
@@ -87,7 +87,7 @@ public async Task<List<VacancyListDto>> GetListAsync(VacancyFilterParams @params
 
 public async Task<int> GetFilteredCountAsync(VacancyFilterParams @params)
 {
-    var query = BuildBaseQuery(@params);
+    var query = await BuildBaseQueryAsync(@params);
 
     if (@params.SortBy == "today")
         query = query.Where(v => v.CreatedAt.HasValue && v.CreatedAt.Value.Date == DateTime.UtcNow.Date);
@@ -95,7 +95,7 @@ public async Task<int> GetFilteredCountAsync(VacancyFilterParams @params)
     return await query.CountAsync();
 }
 
-private IQueryable<Vacancy> BuildBaseQuery(VacancyFilterParams @params)
+private async Task<IQueryable<Vacancy>> BuildBaseQueryAsync(VacancyFilterParams @params)
 {
     var query = context.Vacancies
         .AsNoTracking()
@@ -110,7 +110,18 @@ private IQueryable<Vacancy> BuildBaseQuery(VacancyFilterParams @params)
     if (@params.CompanyId.HasValue)
         query = query.Where(v => v.CompanyId == @params.CompanyId);
     if (!string.IsNullOrEmpty(@params.Search))
-        query = query.Where(v => EF.Functions.ILike(v.Name, $"%{@params.Search}%"));
+    {
+        // "name" sütunu jsonb-dir ({"az": "...", ...}); ILIKE birbaşa jsonb ilə işləmir
+        // (operator does not exist: jsonb ~~* text). Buna görə mətnə çevrilərək axtarılır —
+        // bütün dil variantları üzrə uyğunluq tapılır.
+        var pattern = $"%{@params.Search}%";
+
+        var matchingIds = await context.Database
+            .SqlQuery<int>($"SELECT id AS \"Value\" FROM vacancies WHERE name::text ILIKE {pattern}")
+            .ToListAsync();
+
+        query = query.Where(v => matchingIds.Contains(v.Id));
+    }
 
     if (@params.Filters != null && @params.Filters.Any())
     {
