@@ -41,7 +41,7 @@
                         }
 
                         <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mb-5 leading-relaxed">@summary</p>
-                        <a asp-controller="Blog" asp-action="Details" asp-route-id="@blog.Id"
+                        <a asp-controller="Blog" asp-action="DetailsBySlug" asp-route-slug="@blog.RouteKey"
                            class="text-[#0B2036] dark:text-white font-bold flex items-center gap-1.5 text-sm no-underline hover:gap-2 transition-all">
                             @Localizer["blog.read_more"]
                             <iconify-icon icon="ph:arrow-right-bold"></iconify-icon>

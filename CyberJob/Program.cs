@@ -3,6 +3,7 @@ using CyberJob.Services;
 using CyberJob.Helpers;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.OutputCaching;
@@ -118,9 +119,18 @@ builder.Services.AddScoped<SubscribeService>();
 builder.Services.AddScoped<SubscriptionPlanService>();
 builder.Services.AddScoped<LegalTermAndUserAgreementService>();
 
+// Reverse proxy (nginx) arxasında düzgün scheme/host üçün: sitemap kimi
+// mütləq URL-lərin https ilə yaradılmasını təmin edir.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+});
+
 var app = builder.Build();
 
 CyberJob.Helpers.UrlHelper.Initialize(app.Configuration);
+
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

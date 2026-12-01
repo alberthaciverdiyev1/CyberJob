@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Daxili / diaqnostik endpoint-lər indekslənməməlidir
+Disallow: /clear-cache
+Disallow: /debug-routes
+Disallow: /error
+Disallow: /not-found
+
+Sitemap: https://cyberjob.az/sitemap.xml

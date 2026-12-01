@@ -33,7 +33,18 @@ public class CompanyController(CompanyService companyService, CityService citySe
     public async Task<IActionResult> Details(int id, [FromQuery] string? lang = null)
     {
         lang ??= languageService.GetCurrentLanguage();
-        var company = await companyService.GetDetailsAsync(id, lang);
+        return await DetailsView(await companyService.GetDetailsAsync(id, lang), lang);
+    }
+
+    [HttpGet("{slug}")]
+    public async Task<IActionResult> DetailsBySlug(string slug, [FromQuery] string? lang = null)
+    {
+        lang ??= languageService.GetCurrentLanguage();
+        return await DetailsView(await companyService.GetBySlugAsync(slug, lang), lang);
+    }
+
+    private async Task<IActionResult> DetailsView(CompanyDetailsDto? company, string lang)
+    {
         if (company == null) return NotFound();
 
         CompanyDetailsVM model = new()
@@ -42,7 +53,7 @@ public class CompanyController(CompanyService companyService, CityService citySe
             Cities = await cityService.GetAllAsync(lang),
             Filters = await filterService.GetFilterGroupAsync(lang)
         };
-        return View(model);
+        return View("Details", model);
     }
 
     [HttpGet("{id:int}/vacancies")]

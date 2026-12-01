@@ -3,6 +3,8 @@
 public class CompanyDetailsDto
 {
     public int Id { get; set; }
+    public string? Slug { get; set; }
+    public string RouteKey => string.IsNullOrEmpty(Slug) ? Id.ToString() : Slug;
     public string Name { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? Phone { get; set; }

@@ -4,6 +4,8 @@ public class CompanyListDto
 {
     public int Id { get; set; }
     public string? Name { get; set; }
+    public string? Slug { get; set; }
+    public string RouteKey => string.IsNullOrEmpty(Slug) ? Id.ToString() : Slug;
     public string? Logo { get; set; }
     public int? VacancyCount { get; set; }
         

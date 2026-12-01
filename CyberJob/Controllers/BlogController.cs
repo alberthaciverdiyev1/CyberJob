@@ -14,12 +14,20 @@ public class BlogController(BlogService blogService, LanguageService languageSer
         return View(blogs);
     }
     [HttpGet("{id:int}")]
-
     public async Task<IActionResult> Details(int id, [FromQuery] string? lang = null)
     {
         lang ??= languageService.GetCurrentLanguage();
         var blog = await blogService.GetBlogById(id, lang);
         if (blog == null) return NotFound();
-        return View(blog);
+        return View("Details", blog);
+    }
+
+    [HttpGet("{slug}")]
+    public async Task<IActionResult> DetailsBySlug(string slug, [FromQuery] string? lang = null)
+    {
+        lang ??= languageService.GetCurrentLanguage();
+        var blog = await blogService.GetBySlugAsync(slug, lang);
+        if (blog == null) return NotFound();
+        return View("Details", blog);
     }
 }

@@ -52,6 +52,7 @@ public class CompanyService(AppDbContext context, TranslationService translation
         {
             c.Id,
             c.Name,
+            c.Slug,
             Logo = c.Logo.ToAdminUrl(),
             IsVerified = c.IsVerified,
             c.IsActive,
@@ -61,20 +62,27 @@ public class CompanyService(AppDbContext context, TranslationService translation
 
         return (Items: items, TotalCount: totalCount);
     }
-    public async Task<CompanyDetailsDto?> GetDetailsAsync(int id, string lang = "az")
+    public Task<CompanyDetailsDto?> GetDetailsAsync(int id, string lang = "az")
+        => GetDetailsQueryAsync(context.Companies.Where(c => c.Id == id), lang);
+
+    public Task<CompanyDetailsDto?> GetBySlugAsync(string slug, string lang = "az")
+        => GetDetailsQueryAsync(context.Companies.Where(c => c.Slug == slug), lang);
+
+    private async Task<CompanyDetailsDto?> GetDetailsQueryAsync(IQueryable<Company> filter, string lang)
     {
-        var company = await context.Companies
+        var company = await filter
             .Include(c => c.Category)
             .Include(c => c.Vacancies)
             .ThenInclude(v => v.City)
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == id && c.DeletedAt == null);
+            .FirstOrDefaultAsync(c => c.DeletedAt == null);
 
         if (company == null) return null;
 
         return new CompanyDetailsDto
         {
             Id = company.Id,
+            Slug = company.Slug,
             Name = company.Name,
             Email = company.Email,
             Phone = company.Phone,
@@ -144,6 +152,7 @@ public class CompanyService(AppDbContext context, TranslationService translation
         {
             Id = c.Id,
             Name = c.Name,
+            Slug = c.Slug,
             Logo = c.Logo.ToAdminUrl(),
             IsVerified = c.IsVerified,
             VacancyCount = c.Vacancies.Count(v =>

@@ -14,6 +14,9 @@ namespace CyberJob.Models
         [Column("title", TypeName = "json")]
         public string Title { get; set; }
 
+        [Column("slug")]
+        public string? Slug { get; set; }
+
         [Column("description", TypeName = "json")]
         public string Description { get; set; }
 

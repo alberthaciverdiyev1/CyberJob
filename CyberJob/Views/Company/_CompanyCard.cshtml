@@ -24,8 +24,8 @@
 
         <div class="w-full flex items-center gap-2">
             <a asp-controller="Company"
-               asp-action="Details"
-               asp-route-id="@company.Id"
+               asp-action="DetailsBySlug"
+               asp-route-slug="@(company.Slug ?? company.Id.ToString())"
                class="flex-1 py-2.5 bg-lightGreen text-white rounded-lg font-semibold text-xs sm:text-sm hover:bg-darkGreen transition-all text-center shadow-sm">
                 @Localizer["company.details_button"]
             </a>

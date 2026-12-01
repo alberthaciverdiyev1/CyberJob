@@ -18,6 +18,7 @@ public class BlogService(AppDbContext context)
             .Select(b => new BlogListDto
             {
                 Id = b.Id,
+                Slug = b.Slug,
                 Title = b.Title.Translate(lang),
                 Description = b.Description.Translate(lang),
                 Image = b.Image.ToAdminUrl(),
@@ -40,23 +41,29 @@ public class BlogService(AppDbContext context)
         return result;
     }
 
-    public async Task<BlogDetailDto?> GetBlogById(int id, string lang = "az")
+    public Task<BlogDetailDto?> GetBlogById(int id, string lang = "az")
+        => GetBlogDetailAsync(context.Blogs.Where(b => b.Id == id), lang);
+
+    public Task<BlogDetailDto?> GetBySlugAsync(string slug, string lang = "az")
+        => GetBlogDetailAsync(context.Blogs.Where(b => b.Slug == slug), lang);
+
+    private async Task<BlogDetailDto?> GetBlogDetailAsync(IQueryable<Models.Blog> filter, string lang)
     {
-        var blog = await context.Blogs
+        var blog = await filter
             .AsNoTracking()
-            .Where(b => b.Id == id && b.IsActive && b.DeletedAt == null)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(b => b.IsActive && b.DeletedAt == null);
 
         if (blog == null) return null;
 
         // Increment read count
         await context.Blogs
-            .Where(b => b.Id == id)
+            .Where(b => b.Id == blog.Id)
             .ExecuteUpdateAsync(s => s.SetProperty(b => b.ReadCount, b => b.ReadCount + 1));
 
         return new BlogDetailDto
         {
             Id = blog.Id,
+            Slug = blog.Slug,
             Title = blog.Title.Translate(lang),
             Description = blog.Description.Translate(lang),
             Image = blog.Image.ToAdminUrl(),

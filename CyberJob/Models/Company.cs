@@ -14,6 +14,9 @@ namespace CyberJob.Models
         [Column("name")]
         public string Name { get; set; }
 
+        [Column("slug")]
+        public string? Slug { get; set; }
+
         [Column("email")]
         public string? Email { get; set; }
 

@@ -39,8 +39,8 @@
                     @foreach (var company in Model)
                     {
                         <a asp-controller="Company"
-                           asp-action="Details"
-                           asp-route-id="@company.Id"
+                           asp-action="DetailsBySlug"
+                           asp-route-slug="@(company.Slug ?? company.Id.ToString())"
                            class="sidebar-link flex items-center px-5 py-3.5 rounded-xl text-md font-bold transition-all text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white">
                             @company.Name
                         </a>
