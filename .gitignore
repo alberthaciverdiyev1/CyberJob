@@ -379,3 +379,6 @@ CLAUDE.md
 # Uretim ortami ayarlari (sifreler icerir) - git'e commit edilmez
 appsettings.json
 appsettings.Development.json
+
+# ASP.NET Data Protection anahtarlari - git'e commit edilmez
+.dataprotection-keys/
