@@ -1,6 +1,10 @@
 @using CyberJob.DTOs
 @using static CyberJob.Helpers.HtmlSanitizerHelper
 @model List<LegalTermAndUserAgreementDto>
+@{
+    ViewData["Title"] = Localizer["user_agreement.title"];
+    ViewData["Description"] = Localizer["user_agreement.subtitle"];
+}
 
 <div class="max-w-5xl mx-auto py-10">
     <div class="text-center mb-12">

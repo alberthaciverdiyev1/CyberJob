@@ -40,7 +40,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: #00D4AA; cursor: poi
 .premium-card {
     position: relative;
     border: none !important;
-    border-radius: inherit; /* rounded-3xl (24px) from the anchor */
 }
 
 .premium-card::before {
