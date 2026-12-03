@@ -1,7 +1,15 @@
 @using CyberJob.DTOs
 @model CyberJob.Models.HomeIndexVM
+@{
+    ViewData["Title"] = Localizer["home.hero.subtitle"];
+    ViewData["Description"] = $"{Localizer["home.hero.title"]} {Localizer["home.hero.subtitle"]}";
+}
 
 @section Styles {
+    @if (Model.HeroBanner?.Image != null)
+    {
+        <link rel="preload" as="image" href="@Model.HeroBanner.Image" fetchpriority="high"/>
+    }
     <link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
 }
 
@@ -67,7 +75,7 @@
                        class="w-full py-3 sm:py-4 text-gray-700 focus:outline-none text-base sm:text-lg font-medium bg-transparent placeholder:text-gray-400">
             </div>
 
-            <button type="submit"
+            <button type="submit" aria-label="@Localizer["home.search.button"]"
                     class="flex items-center justify-center gap-2 bg-extraLightGreen text-white font-bold px-6 sm:px-32 py-3 sm:py-4 rounded-xl transition-all hover:bg-cyberGreen active:scale-95 text-base sm:text-lg whitespace-nowrap">
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -94,7 +102,7 @@
                         @if (!string.IsNullOrEmpty(banner.Link))
                         {
                             <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group rounded-[10px] overflow-hidden">
-                                <img src="@banner.Image" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
+                                <img src="@banner.Image" width="680" height="335" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
                                 <span class="absolute bottom-3 right-3 bg-white/90 text-gray-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
                                     <iconify-icon icon="ph:arrow-up-right-bold"></iconify-icon>
                                     @Localizer["banner.more"]
@@ -103,7 +111,7 @@
                         }
                         else
                         {
-                            <img src="@banner.Image" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
+                            <img src="@banner.Image" width="680" height="335" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
                         }
                     </div>
                 }
@@ -160,8 +168,8 @@
 
                     <div class="flex items-start gap-2.5 my-2 sm:mt-12 overflow-hidden">
                         <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
-                            <img src="@vacancy.Company.Logo" alt="@vacancy.Company.Name"
-                                 loading="lazy" decoding="async" class="w-full h-full object-cover"/>
+                            <img src="@vacancy.Company.Logo" width="64" height="64" alt="@vacancy.Company.Name"
+                                 class="w-full h-full object-cover"/>
                         </div>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-sm sm:text-md font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
@@ -202,8 +210,8 @@
                class="border border-gray-300 sm:border-gray-400 dark:border-gray-700 dark:bg-[#0a0a0a] min-h-[80px] flex flex-col relative px-3 sm:p-4 transition-all hover:-translate-y-1 shadow-sm rounded-2xl">
                 <div class="flex items-start gap-2.5 my-2 sm:mt-3 overflow-hidden">
                     <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
-                        <img src="@vacancy.Company.Logo" alt="@vacancy.Company.Name"
-                             loading="lazy" decoding="async" class="w-full h-full object-cover"/>
+                        <img src="@vacancy.Company.Logo" width="64" height="64" alt="@vacancy.Company.Name"
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="min-w-0 flex-1">
                         <h3 class="text-sm sm:text-[16px] font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
@@ -249,14 +257,14 @@
                     @foreach (var partner in Model.Partners)
                     {
                         <li>
-                            <img src="@partner.Image" class="h-10 sm:h-16 w-auto object-contain" alt="" loading="lazy" decoding="async"/>
+                            <img src="@partner.Image" width="160" height="64" class="h-10 sm:h-16 w-auto object-contain" alt="" loading="lazy" decoding="async"/>
                         </li>
                     }
 
                     @foreach (var partner in Model.Partners)
                     {
                         <li>
-                            <img src="@partner.Image" class="h-10 sm:h-16 w-auto object-contain" alt="" loading="lazy" decoding="async"/>
+                            <img src="@partner.Image" width="160" height="64" class="h-10 sm:h-16 w-auto object-contain" alt="" loading="lazy" decoding="async"/>
                         </li>
                     }
                 </ul>
@@ -284,8 +292,8 @@
         </div>
 
         <div class="relative w-full flex flex-col items-center px-4 sm:px-10 py-3 mb-8 sm:mb-16">
-            <img src="~/images/statisticBg.svg" alt=""
-                 class="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-auto opacity-70 pointer-events-none max-h-[200px] sm:max-h-none" asp-append-version="true">
+            <img src="~/images/statisticBg.svg" width="1440" height="496" loading="lazy" alt=""
+                 class="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-auto opacity-70 pointer-events-none max-h-[200px] sm:max-h-none">
 
             <div class="flex flex-wrap justify-center gap-6 sm:gap-12 mt-10 sm:mt-14 relative z-10"
                  id="stats-container">
@@ -330,7 +338,7 @@
                 @if (!string.IsNullOrEmpty(largeBanner.Link))
                 {
                     <a href="@largeBanner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">
-                        <img src="@largeBanner.Image"
+                        <img src="@largeBanner.Image" width="1427" height="280"
                              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                              alt="" loading="lazy" decoding="async">
                         <span class="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 bg-white/90 text-gray-900 text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 shadow-lg">
@@ -341,7 +349,7 @@
                 }
                 else
                 {
-                    <img src="@largeBanner.Image"
+                    <img src="@largeBanner.Image" width="1427" height="280"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                          alt="" loading="lazy" decoding="async">
                 }

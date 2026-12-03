@@ -1,5 +1,11 @@
 @using CyberJob.DTOs
 @using static CyberJob.Helpers.HtmlSanitizerHelper
+@{
+    string companyName = Model.Company.Name;
+    string companyAbout = Model.Company.About;
+    ViewData["Title"] = companyName;
+    ViewData["Description"] = companyAbout;
+}
 @section Styles {
     <style>
         .nav-tabs { border-bottom: 1.5px solid black; display: flex; gap: 40px; margin-bottom: 30px; }
@@ -20,7 +26,7 @@
         class="mb-8 sm:mb-10 p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 sm:gap-8 rounded-xl border-2 border-[#BDE3F9] dark:border-blue-900/50 bg-gradient-to-r from-white via-[#F0F9FF] to-[#CBE9FB] dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800">
 
         <div class="w-[180px] h-[140px] sm:w-[220px] sm:h-[160px] lg:w-[267px] lg:h-[197px] bg-white rounded-[10px] flex items-center justify-center p-4 sm:p-6 shrink-0 shadow-lg overflow-hidden">
-            <img src="@Model.Company.Logo" alt="@Model.Company.Name" class="w-full h-full object-contain" loading="eager" decoding="async">
+            <img src="@Model.Company.Logo" width="267" height="197" alt="@Model.Company.Name" class="w-full h-full object-contain" loading="eager" decoding="async">
         </div>
 
         <div class="flex-1 w-full">
@@ -98,7 +104,7 @@
                 <form class="space-y-4"
                       hx-get="/companies/@Model.Company.Id/vacancies"
                       hx-target="#vacancy-list"
-                      hx-trigger="load change, keyup delay:500ms from:.filter-input, submit">
+                      hx-trigger="load, change, keyup delay:500ms from:.filter-input, submit">
 
                     <input type="text" name="Search" placeholder="@Localizer["company.search_placeholder"]" class="w-full px-4 py-3.5 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-gray-700 rounded-xl text-sm outline-none transition-colors focus:border-[#009689] dark:text-gray-200 dark:placeholder-gray-500">
 

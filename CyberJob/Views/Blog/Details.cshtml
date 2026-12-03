@@ -1,6 +1,10 @@
 @using CyberJob.DTOs
 @using static CyberJob.Helpers.HtmlSanitizerHelper
 @model BlogDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Description"] = Model.Description;
+}
 
 @section Styles {
     <link rel="stylesheet" href="~/css/blog-details.css" asp-append-version="true">
@@ -14,7 +18,7 @@
             <span class="text-sm text-[#64748B] dark:text-[#64748B] font-medium">@Model.CreatedAt</span>
         </header>
 
-        <img src="@Model.Image" alt="IT Professions" class="w-full h-auto max-h-[462px] rounded-2xl mb-9 block object-cover aspect-video" loading="eager" decoding="async">
+        <img src="@Model.Image" width="900" height="506" alt="IT Professions" class="w-full h-auto max-h-[462px] rounded-2xl mb-9 block object-cover aspect-video" loading="eager" decoding="async">
 
         <div class="article-content">
 

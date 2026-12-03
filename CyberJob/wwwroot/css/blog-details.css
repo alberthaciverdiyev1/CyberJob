@@ -8,3 +8,5 @@
 .article-content li { margin-bottom: 12px; list-style: none; position: relative; padding-left: 20px; }
 .article-content li::before { content: "\2022"; position: absolute; left: 0; color: var(--b-title); font-weight: bold; }
 .article-content strong { color: var(--b-title); font-weight: 700; }
+.article-content a { color: #009689; text-decoration: underline; text-underline-offset: 3px; }
+.article-content a:hover { text-decoration: none; }

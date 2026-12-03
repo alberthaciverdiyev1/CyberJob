@@ -6,6 +6,33 @@
     var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
     var faviconPath = await SettingHelper.Get("favicon");
     var faviconUrl = string.IsNullOrWhiteSpace(faviconPath) ? "/favicon.ico" : faviconPath.ToAdminUrl();
+
+    // SEO: səhifələr ViewData["Title"] və ViewData["Description"] verir
+    var pageTitle = (ViewData["Title"] as string)?.Trim().TrimEnd('.');
+    var fullTitle = string.IsNullOrWhiteSpace(pageTitle) ? "CyberJob" : $"{pageTitle} | CyberJob";
+    var metaDescription = ToMetaText(ViewData["Description"] as string);
+    if (string.IsNullOrEmpty(metaDescription))
+    {
+        metaDescription = $"{Localizer["footer.tagline"]} {Localizer["footer.tagline2"]}";
+    }
+}
+@functions {
+    // HTML teqlərini təmizləyib description üçün ~160 simvola qədər qısaldır
+    private static string ToMetaText(string? text, int max = 160)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return string.Empty;
+        // Sətir/abzas sonlarını saxla ki, sətirlər nöqtəsiz bir-birinə yapışmasın
+        var withBreaks = System.Text.RegularExpressions.Regex.Replace(text, "<(br|/p|/li|/h[1-6]|/div)[^>]*>", "\n", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var decoded = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(withBreaks, "<[^>]+>", " "));
+        var lines = decoded.Split('\n')
+            .Select(l => System.Text.RegularExpressions.Regex.Replace(l, "\\s+", " ").Trim())
+            .Where(l => l.Length > 0)
+            .Select(l => ".!?:;…".Contains(l[^1]) ? l : l + ".");
+        var plain = string.Join(" ", lines);
+        if (plain.Length <= max) return plain;
+        var cut = plain.LastIndexOf(' ', max);
+        return plain[..(cut > 0 ? cut : max)].TrimEnd(',', '.', ';', ':', '-') + "…";
+    }
 }
 
 <!DOCTYPE html>
@@ -13,6 +40,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@fullTitle</title>
+  <meta name="description" content="@metaDescription">
   <link rel="icon" href="@faviconUrl">
   <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true">
 
@@ -67,7 +96,6 @@
     }
   </style>
 
-  <title>CyberJob</title>
   <script>window._csrfToken = '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(csrfToken)';</script>
 </head>
 <body class="bg-gray-50 dark:bg-darkMode text-cyberMain dark:text-white antialiased">
