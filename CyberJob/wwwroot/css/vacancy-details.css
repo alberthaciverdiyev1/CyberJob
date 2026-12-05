@@ -14,3 +14,11 @@
     transition: transform 0.2s;
 }
 .social-icon:hover img { transform: scale(1.1); }
+
+/* Müraciət et: klikləyəndə e-poçt açılır */
+.apply-email { animation: applyReveal 0.25s ease; }
+.apply-email .apply-close { border-left: 1px solid rgba(255, 255, 255, 0.3); }
+@keyframes applyReveal {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+}

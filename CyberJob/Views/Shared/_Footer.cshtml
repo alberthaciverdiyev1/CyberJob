@@ -7,7 +7,7 @@
     <div class="max-w-[1440px] mx-auto">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 pb-12 sm:pb-20 border-b border-white/10">
             <div class="sm:col-span-2 lg:col-span-5 flex flex-col gap-4 sm:gap-6">
-                <img src="~/images/cyberlogo.png" alt="CyberJob Logo" class="w-[160px] sm:w-[183px] h-auto object-contain" loading="lazy" decoding="async" asp-append-version="true">
+                <img src="~/images/cyberlogo.png" width="549" height="102" alt="CyberJob Logo" class="w-[160px] sm:w-[183px] h-auto object-contain" loading="lazy" decoding="async" asp-append-version="true">
                 <div class="space-y-2">
                     <p class="text-gray-300 text-[14px] sm:text-[16px] leading-relaxed">
                         @Localizer["footer.tagline"]
@@ -43,35 +43,35 @@
             <div class="text-gray-400 text-[13px] sm:text-[15px] font-medium text-center md:text-left">
                 @Localizer["footer.copyright"]
             </div>
-            <div class="flex items-center gap-md sm:gap-[10px] flex-wrap justify-center">
+            <div class="flex items-center gap-2 sm:gap-[10px] flex-wrap justify-center">
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("whatsapp_number")))
                 {
                     <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="WhatsApp">
-                        <img src="~/images/vpicon.png" alt="WhatsApp" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                        <img src="~/images/vpicon.png" width="41" height="40" alt="WhatsApp" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("telegram_number")))
                 {
                     <a href="@(await SettingHelper.GetSocialUrl("telegram_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Telegram">
-                        <img src="~/images/tgicon.png" alt="Telegram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                        <img src="~/images/tgicon.png" width="40" height="40" alt="Telegram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("instagram_url")))
                 {
                     <a href="@(await SettingHelper.Get("instagram_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Instagram">
-                        <img src="~/images/instaicon.png" alt="Instagram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                        <img src="~/images/instaicon.png" width="40" height="40" alt="Instagram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("facebook_url")))
                 {
                     <a href="@(await SettingHelper.Get("facebook_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Facebook">
-                        <img src="~/images/fbicon.png" alt="Facebook" class="w-[30px] sm:w-[32px] h-[30px] sm:h-[32px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                        <img src="~/images/fbicon.png" width="40" height="40" alt="Facebook" class="w-[30px] sm:w-[32px] h-[30px] sm:h-[32px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("linkedin_url")))
                 {
                     <a href="@(await SettingHelper.Get("linkedin_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="LinkedIn">
-                        <img src="~/images/lnkicon.png" alt="LinkedIn" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                        <img src="~/images/lnkicon.png" width="40" height="40" alt="LinkedIn" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("tiktok_url")))

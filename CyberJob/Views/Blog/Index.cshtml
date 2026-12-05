@@ -1,5 +1,9 @@
 @using CyberJob.DTOs
 @model List<BlogListDto>
+@{
+    ViewData["Title"] = Localizer["blog.title"];
+    ViewData["Description"] = Localizer["blog.subtitle"];
+}
 
 @section Styles {
     <link rel="stylesheet" href="~/css/blog.css" asp-append-version="true">
@@ -22,10 +26,11 @@
         </div>
 
         <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6 md:gap-8">
+            @{ var blogIndex = 0; }
             @foreach (var blog in Model)
             {
                 <article class="bg-white dark:bg-[#1A2332] rounded-[20px] overflow-hidden border border-black/10 dark:border-white/5 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)]">
-                    <img src="@blog.Image" alt="Blog Image" class="w-full h-48 md:h-56 object-cover" loading="lazy" decoding="async">
+                    <img src="@blog.Image" width="400" height="224" alt="Blog Image" class="w-full h-48 md:h-56 object-cover" loading="@(blogIndex++ < 3 ? "eager" : "lazy")" decoding="async">
                     <div class="p-5 md:p-6">
                         <div class="flex gap-4 text-xs text-gray-400 font-semibold mb-4">
                             <span class="flex items-center gap-1"><iconify-icon
