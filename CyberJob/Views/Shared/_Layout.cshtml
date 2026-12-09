@@ -42,12 +42,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>@fullTitle</title>
   <meta name="description" content="@metaDescription">
+
+  @* Google Analytics 4 (gtag.js) *@
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6VEY872S7S"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-6VEY872S7S');
+  </script>
+
   <link rel="icon" href="@faviconUrl">
   <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://code.iconify.design" crossorigin>
+  <link rel="preconnect" href="https://www.googletagmanager.com">
+  <link rel="dns-prefetch" href="https://www.google-analytics.com">
   <link rel="dns-prefetch" href="https://code.iconify.design">
   <link rel="dns-prefetch" href="https://unpkg.com">
 
