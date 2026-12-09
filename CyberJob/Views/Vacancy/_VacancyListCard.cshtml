@@ -14,7 +14,7 @@
                 flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-6 py-4 sm:py-0 transition-all
                 hover:shadow-md cursor-pointer
                  w-full no-underline min-h-24 sm:min-h-28 rounded-3xl mb-4 overflow-hidden
-                     @(vacancy.IsPremium ? "premium-card" : "border-2 border-white dark:border-zinc-800 hover:border-extraLightGreen bg-white dark:bg-black")
+                     @(vacancy.IsPremium ? "premium-card pt-8 sm:pt-0" : "border-2 border-white dark:border-zinc-800 hover:border-extraLightGreen dark:hover:border-extraLightGreen bg-white dark:bg-black")
                 ">
         @if (vacancy.IsPremium)
         {
@@ -61,16 +61,18 @@
         bannerIndex++;
         if (banner != null)
         {
-            <div class="my-4 sm:my-6 overflow-hidden w-full h-[81px] sm:h-[115px] rounded-2xl">
+            <div class="relative my-4 sm:my-6 overflow-hidden w-full h-[81px] sm:h-[115px] rounded-2xl">
                 @if (!string.IsNullOrEmpty(banner.Link))
                 {
                     <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">
                         <img src="@banner.Image" width="911" height="115" alt="@Localizer["advertise.title"]" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                        <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                     </a>
                 }
                 else
                 {
                     <img src="@banner.Image" width="911" height="115" alt="@Localizer["advertise.title"]" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                    <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                 }
             </div>
         }

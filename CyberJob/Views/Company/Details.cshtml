@@ -75,7 +75,7 @@
         </div>
     </section>
 
-    <nav class="nav-tabs font-semibold mx-0 sm:mx-12 overflow-x-auto">
+    <nav class="nav-tabs font-semibold mx-0 sm:mx-12 overflow-x-auto scrollbar-hide">
         <div class="nav-tab active whitespace-nowrap" onclick="openTab(event, 'vacancies')">@Localizer["company.tab.vacancies"]</div>
         <div class="nav-tab whitespace-nowrap" onclick="openTab(event, 'about')">@Localizer["company.tab.about"]</div>
     </nav>
@@ -100,7 +100,7 @@
 
     <div id="vacancies" class="tab-content active">
         <div class="flex flex-col lg:flex-row gap-6 sm:gap-8 items-start">
-            <aside class="w-full lg:w-[320px] bg-white dark:bg-[#0a0a0a] rounded-[20px] p-6 border border-gray-100 dark:border-gray-800 shrink-0 sticky top-20">
+            <aside class="w-full lg:w-[320px] bg-white dark:bg-[#0a0a0a] rounded-[20px] p-6 border border-gray-100 dark:border-gray-800 shrink-0 lg:sticky lg:top-20">
                 <form class="space-y-4"
                       hx-get="/companies/@Model.Company.Id/vacancies"
                       hx-target="#vacancy-list"
@@ -133,7 +133,7 @@
                 </form>
             </aside>
 
-            <div id="vacancy-list" class="flex-1 w-full space-y-4">
+            <div id="vacancy-list" class="flex-1 w-full min-w-0 space-y-4">
                 <div class="flex justify-center p-10 htmx-indicator">
                     <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-lightGreen"></div>
                 </div>

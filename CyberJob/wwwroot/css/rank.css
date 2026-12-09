@@ -38,3 +38,62 @@
         clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
     }
 }
+
+/* İlk üç şirkətin loqosunun arxasında səpələnən yumşaq işıq */
+.rank-halo {
+    position: relative;
+    --halo: 250, 204, 21;
+}
+
+.rank-halo-silver { --halo: 226, 232, 240; }
+.rank-halo-bronze { --halo: 251, 146, 60; }
+
+.rank-halo::before,
+.rank-halo::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 230%;
+    height: 230%;
+    margin: -115% 0 0 -115%;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* İşıq ekranın kənarından çıxıb üfüqi sürüşmə yaratmasın */
+#company-list-container {
+    overflow-x: clip;
+}
+
+/* Bir-birinə qarışan yumşaq şüalar, yavaş fırlanır */
+.rank-halo::before {
+    background: conic-gradient(from 0deg, rgba(var(--halo), 0) 0deg, rgba(var(--halo), 0.6) 7deg, rgba(var(--halo), 0) 15deg, rgba(var(--halo), 0.28) 22deg, rgba(var(--halo), 0) 30deg, rgba(var(--halo), 0.6) 37deg, rgba(var(--halo), 0) 45deg, rgba(var(--halo), 0.28) 52deg, rgba(var(--halo), 0) 60deg, rgba(var(--halo), 0.6) 67deg, rgba(var(--halo), 0) 75deg, rgba(var(--halo), 0.28) 82deg, rgba(var(--halo), 0) 90deg, rgba(var(--halo), 0.6) 97deg, rgba(var(--halo), 0) 105deg, rgba(var(--halo), 0.28) 112deg, rgba(var(--halo), 0) 120deg, rgba(var(--halo), 0.6) 127deg, rgba(var(--halo), 0) 135deg, rgba(var(--halo), 0.28) 142deg, rgba(var(--halo), 0) 150deg, rgba(var(--halo), 0.6) 157deg, rgba(var(--halo), 0) 165deg, rgba(var(--halo), 0.28) 172deg, rgba(var(--halo), 0) 180deg, rgba(var(--halo), 0.6) 187deg, rgba(var(--halo), 0) 195deg, rgba(var(--halo), 0.28) 202deg, rgba(var(--halo), 0) 210deg, rgba(var(--halo), 0.6) 217deg, rgba(var(--halo), 0) 225deg, rgba(var(--halo), 0.28) 232deg, rgba(var(--halo), 0) 240deg, rgba(var(--halo), 0.6) 247deg, rgba(var(--halo), 0) 255deg, rgba(var(--halo), 0.28) 262deg, rgba(var(--halo), 0) 270deg, rgba(var(--halo), 0.6) 277deg, rgba(var(--halo), 0) 285deg, rgba(var(--halo), 0.28) 292deg, rgba(var(--halo), 0) 300deg, rgba(var(--halo), 0.6) 307deg, rgba(var(--halo), 0) 315deg, rgba(var(--halo), 0.28) 322deg, rgba(var(--halo), 0) 330deg, rgba(var(--halo), 0.6) 337deg, rgba(var(--halo), 0) 345deg, rgba(var(--halo), 0.28) 352deg, rgba(var(--halo), 0) 360deg);
+    -webkit-mask: radial-gradient(circle, #000 22%, rgba(0, 0, 0, 0.55) 42%, transparent 68%);
+    mask: radial-gradient(circle, #000 22%, rgba(0, 0, 0, 0.55) 42%, transparent 68%);
+    filter: blur(5px);
+    animation: rank-halo-spin 40s linear infinite;
+}
+
+/* Şüaları birləşdirən ümumi işıq */
+.rank-halo::after {
+    background: radial-gradient(circle, rgba(var(--halo), 0.5) 0%, rgba(var(--halo), 0.24) 34%, rgba(var(--halo), 0.07) 54%, transparent 68%);
+    animation: rank-halo-pulse 3.6s ease-in-out infinite;
+}
+
+.rank-halo-silver::after { animation-delay: 0.9s; }
+.rank-halo-bronze::after { animation-delay: 1.8s; }
+
+@keyframes rank-halo-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes rank-halo-pulse {
+    0%, 100% { opacity: 0.7; transform: scale(0.94); }
+    50% { opacity: 1; transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rank-halo::before,
+    .rank-halo::after { animation: none; }
+}
