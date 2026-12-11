@@ -7,10 +7,25 @@
     var faviconPath = await SettingHelper.Get("favicon");
     var faviconUrl = string.IsNullOrWhiteSpace(faviconPath) ? "/favicon.ico" : faviconPath.ToAdminUrl();
 
-    // SEO: səhifələr ViewData["Title"] və ViewData["Description"] verir
+    // SEO: səhifələr ViewData["Title"] və ViewData["Description"] verir,
+    // digər hallarda admin paneldəki ümumi SEO tənzimləmələri işlədilir.
+    var siteName = (await SettingHelper.Get("site_name"))?.Trim();
+    siteName = string.IsNullOrWhiteSpace(siteName) ? "CyberJob" : siteName;
+
+    var seoTitle = (await SettingHelper.Get("seo_title"))?.Trim();
+    var seoDescription = (await SettingHelper.Get("seo_description"))?.Trim();
+    var seoKeywords = (await SettingHelper.Get("seo_keywords"))?.Trim();
+
     var pageTitle = (ViewData["Title"] as string)?.Trim().TrimEnd('.');
-    var fullTitle = string.IsNullOrWhiteSpace(pageTitle) ? "CyberJob" : $"{pageTitle} | CyberJob";
+    var fullTitle = !string.IsNullOrWhiteSpace(pageTitle)
+        ? $"{pageTitle} | {siteName}"
+        : (!string.IsNullOrWhiteSpace(seoTitle) ? seoTitle : siteName);
+
     var metaDescription = ToMetaText(ViewData["Description"] as string);
+    if (string.IsNullOrEmpty(metaDescription))
+    {
+        metaDescription = ToMetaText(seoDescription);
+    }
     if (string.IsNullOrEmpty(metaDescription))
     {
         metaDescription = $"{Localizer["footer.tagline"]} {Localizer["footer.tagline2"]}";
@@ -42,6 +57,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>@fullTitle</title>
   <meta name="description" content="@metaDescription">
+  @if (!string.IsNullOrWhiteSpace(seoKeywords))
+  {
+    <meta name="keywords" content="@seoKeywords">
+  }
 
   @* Google Analytics 4 (gtag.js) *@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-6VEY872S7S"></script>

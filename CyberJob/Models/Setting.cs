@@ -49,6 +49,21 @@ public class Setting
     [Column("working_hours")]
     public string? WorkingHours { get; set; }
 
+    [Column("site_name")]
+    public string? SiteName { get; set; }
+
+    [Column("logo")]
+    public string? Logo { get; set; }
+
+    [Column("seo_title")]
+    public string? SeoTitle { get; set; }
+
+    [Column("seo_description")]
+    public string? SeoDescription { get; set; }
+
+    [Column("seo_keywords")]
+    public string? SeoKeywords { get; set; }
+
     [Column("about_us")]
     public string? AboutUs { get; set; }
     

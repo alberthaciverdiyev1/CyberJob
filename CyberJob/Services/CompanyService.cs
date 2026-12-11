@@ -66,7 +66,9 @@ public class CompanyService(AppDbContext context, TranslationService translation
         => GetDetailsQueryAsync(context.Companies.Where(c => c.Id == id), lang);
 
     public Task<CompanyDetailsDto?> GetBySlugAsync(string slug, string lang = "az")
-        => GetDetailsQueryAsync(context.Companies.Where(c => c.Slug == slug), lang);
+        => GetDetailsQueryAsync(
+            context.Companies.Where(c => c.Slug != null && EF.Functions.ILike(c.Slug, slug)),
+            lang);
 
     private async Task<CompanyDetailsDto?> GetDetailsQueryAsync(IQueryable<Company> filter, string lang)
     {

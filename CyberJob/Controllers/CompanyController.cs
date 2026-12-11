@@ -29,18 +29,33 @@ public class CompanyController(CompanyService companyService, CityService citySe
         return View(items);
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<IActionResult> Details(int id, [FromQuery] string? lang = null)
-    {
-        lang ??= languageService.GetCurrentLanguage();
-        return await DetailsView(await companyService.GetDetailsAsync(id, lang), lang);
-    }
-
+    // Şirkət profilinin tək giriş nöqtəsi: əvvəlcə slug, tapılmasa rəqəmsal ID.
+    // Beləliklə `/companies/deel` işləyir, köhnə `/companies/2019` linki isə
+    // kanonik slug ünvanına 301 yönləndirilir. Əvvəl `{id:int}` route-u
+    // rəqəmsal slug-ları (məs. təsis ili) tutub 404 verirdi.
     [HttpGet("{slug}")]
     public async Task<IActionResult> DetailsBySlug(string slug, [FromQuery] string? lang = null)
     {
         lang ??= languageService.GetCurrentLanguage();
-        return await DetailsView(await companyService.GetBySlugAsync(slug, lang), lang);
+
+        var company = await companyService.GetBySlugAsync(slug, lang);
+        var resolvedById = false;
+
+        if (company == null && int.TryParse(slug, out var id))
+        {
+            company = await companyService.GetDetailsAsync(id, lang);
+            resolvedById = company != null;
+        }
+
+        if (company == null) return NotFound();
+
+        if (resolvedById && !string.IsNullOrWhiteSpace(company.Slug))
+        {
+            // Kanonik ünvanda `lang` təkrar göndərilmir — dil cookie-dən oxunur.
+            return RedirectToActionPermanent(nameof(DetailsBySlug), new { slug = company.Slug });
+        }
+
+        return await DetailsView(company, lang);
     }
 
     private async Task<IActionResult> DetailsView(CompanyDetailsDto? company, string lang)
