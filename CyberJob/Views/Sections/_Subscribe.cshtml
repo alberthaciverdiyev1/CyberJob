@@ -5,7 +5,7 @@
             <span class="block mb-2 sm:mb-4">@Localizer["subscribe.title_line1"]</span>
             <span class="block">@Localizer["subscribe.title_line2"]</span>
         </h2>
-        <p class="text-lg sm:text-xl md:text-2xl text-gray-500 dark:text-gray-400 font-medium">
+        <p class="text-lg sm:text-xl md:text-2xl text-gray-600 dark:text-gray-400 font-medium">
             @Localizer["subscribe.subtitle"]
         </p>
     </div>
@@ -25,7 +25,10 @@
             </div>
 
             <button id="subscribeBtn" onclick="handleSubscribe()"
-                    class="w-full py-3 sm:py-4 bg-lightGreen text-white font-bold rounded-xl text-lg sm:text-xl hover:bg-darkGreen shadow-lg transition-all active:scale-[0.98]">
+                    data-sending="@Localizer["subscribe.sending"]"
+                    data-error-empty="@Localizer["subscribe.error_empty"]"
+                    data-error-generic="@Localizer["subscribe.error_generic"]"
+                    class="w-full py-3 sm:py-4 bg-[#13847A] text-white font-bold rounded-xl text-lg sm:text-xl hover:bg-darkGreen shadow-lg transition-all active:scale-[0.98]">
                 @Localizer["subscribe.button"]
             </button>
 
@@ -35,11 +38,12 @@
 </section>
 
 <script>
+    var subscribeBtnEl = document.getElementById('subscribeBtn');
     var subscribeLabels = {
-        sending: '@Localizer["subscribe.sending"]',
-        errorEmpty: '@Localizer["subscribe.error_empty"]',
-        errorGeneric: '@Localizer["subscribe.error_generic"]',
-        button: '@Localizer["subscribe.button"]'
+        sending: subscribeBtnEl.dataset.sending,
+        errorEmpty: subscribeBtnEl.dataset.errorEmpty,
+        errorGeneric: subscribeBtnEl.dataset.errorGeneric,
+        button: subscribeBtnEl.textContent.trim()
     };
 
     function handleSubscribe() {

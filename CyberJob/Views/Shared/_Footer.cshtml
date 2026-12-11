@@ -12,9 +12,6 @@
                     <p class="text-gray-300 text-[14px] sm:text-[16px] leading-relaxed">
                         @Localizer["footer.tagline"]
                     </p>
-                    <p class="text-gray-300 text-[14px] sm:text-[16px] leading-relaxed">
-                        @Localizer["footer.tagline2"]
-                    </p>
                 </div>
             </div>
             <div class="sm:col-span-1 lg:col-span-3">
@@ -43,53 +40,58 @@
             <div class="text-gray-400 text-[13px] sm:text-[15px] font-medium text-center md:text-left">
                 @Localizer["footer.copyright"]
             </div>
+            <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+                <filter id="footer-social-tint" color-interpolation-filters="sRGB">
+                    <feColorMatrix type="matrix" values="0 0 0 0 0  -0.831 0 0 0 0.831  -0.667 0 0 0 0.667  0 0 0 1 0"/>
+                </filter>
+            </svg>
             <div class="flex items-center gap-2 sm:gap-[10px] flex-wrap justify-center">
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("whatsapp_number")))
                 {
-                    <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="WhatsApp">
-                        <img src="~/images/vpicon.png" width="41" height="40" alt="WhatsApp" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                    <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="WhatsApp">
+                        <img src="~/images/vpicon.png" width="41" height="40" alt="WhatsApp" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("telegram_number")))
                 {
-                    <a href="@(await SettingHelper.GetSocialUrl("telegram_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Telegram">
-                        <img src="~/images/tgicon.png" width="40" height="40" alt="Telegram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                    <a href="@(await SettingHelper.GetSocialUrl("telegram_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Telegram">
+                        <img src="~/images/tgicon.png" width="40" height="40" alt="Telegram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("instagram_url")))
                 {
-                    <a href="@(await SettingHelper.Get("instagram_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Instagram">
-                        <img src="~/images/instaicon.png" width="40" height="40" alt="Instagram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                    <a href="@(await SettingHelper.Get("instagram_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Instagram">
+                        <img src="~/images/instaicon.png" width="40" height="40" alt="Instagram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("facebook_url")))
                 {
-                    <a href="@(await SettingHelper.Get("facebook_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Facebook">
-                        <img src="~/images/fbicon.png" width="40" height="40" alt="Facebook" class="w-[30px] sm:w-[32px] h-[30px] sm:h-[32px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                    <a href="@(await SettingHelper.Get("facebook_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Facebook">
+                        <img src="~/images/fbicon.png" width="40" height="40" alt="Facebook" class="w-[30px] sm:w-[32px] h-[30px] sm:h-[32px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("linkedin_url")))
                 {
-                    <a href="@(await SettingHelper.Get("linkedin_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="LinkedIn">
-                        <img src="~/images/lnkicon.png" width="40" height="40" alt="LinkedIn" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                    <a href="@(await SettingHelper.Get("linkedin_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+                        <img src="~/images/lnkicon.png" width="40" height="40" alt="LinkedIn" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("tiktok_url")))
                 {
-                    <a href="@(await SettingHelper.Get("tiktok_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="TikTok">
-                        <iconify-icon icon="ph:tiktok-logo-fill" class="text-black text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
+                    <a href="@(await SettingHelper.Get("tiktok_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="TikTok">
+                        <iconify-icon icon="ph:tiktok-logo-fill" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("youtube_url")))
                 {
-                    <a href="@(await SettingHelper.Get("youtube_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="YouTube">
-                        <iconify-icon icon="ph:youtube-logo-fill" class="text-black text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
+                    <a href="@(await SettingHelper.Get("youtube_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="YouTube">
+                        <iconify-icon icon="ph:youtube-logo-fill" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
                     </a>
                 }
                 @if (!string.IsNullOrEmpty(await SettingHelper.Get("twitter_url")))
                 {
-                    <a href="@(await SettingHelper.Get("twitter_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Twitter / X">
-                        <iconify-icon icon="ph:x-logo-fill" class="text-black text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
+                    <a href="@(await SettingHelper.Get("twitter_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Twitter / X">
+                        <iconify-icon icon="ph:x-logo-fill" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
                     </a>
                 }
             </div>

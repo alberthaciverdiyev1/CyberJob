@@ -33,6 +33,12 @@ module.exports = {
         tableColor: '#293047',
         lightBlue: '#2D9CDB',
         extraLightBlue: '#9DD6FC',
+        // Light rejim: səhifə fonu ağdan bir az tünd, kartlar ondan ayrılsın
+        pageLight: '#E7EBF0',
+        gray: {
+          50: '#EEF1F5',
+          100: '#E3E8EE',
+        },
       },
     },
   },

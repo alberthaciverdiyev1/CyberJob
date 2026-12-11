@@ -18,16 +18,16 @@
         bool hasBanner = !string.IsNullOrEmpty(Model.Vacancy.BannerImage)
                          || !string.IsNullOrEmpty(Model.Vacancy.Company?.BannerImage);
     }
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8 sm:mb-12">
+    <div class="flex flex-col xl:flex-row gap-4 mb-8 sm:mb-12">
         <div
-            class="w-full @(hasBanner ? "lg:col-span-2 h-[120px] sm:h-[170px]" : "lg:col-span-3") bg-white dark:bg-cyberGray rounded-[15px] p-5 sm:p-6 flex items-center gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+            class="w-full min-w-0 @(hasBanner ? "xl:flex-1 min-h-[120px] sm:min-h-[170px] xl:h-[170px]" : "") bg-white dark:bg-cyberGray rounded-[15px] p-5 sm:p-6 flex items-center gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
             <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">
                 <img src="@Model.Vacancy.Company.Logo" width="80" height="80" alt="Logo" class="w-full h-full object-contain" loading="eager" decoding="async">
             </div>
             <div class="min-w-0">
-                <h1 class="text-lg sm:text-xl lg:text-2xl font-bold dark:text-white break-words">@Model.Vacancy.Name</h1>
+                <h1 class="text-lg sm:text-xl @(hasBanner ? "xl:line-clamp-2" : "lg:text-2xl") font-bold dark:text-white break-words" title="@Model.Vacancy.Name">@Model.Vacancy.Name</h1>
                 <p class="text-[#95A1B0] dark:text-gray-400 font-bold text-sm sm:text-lg flex items-center gap-2">
-                    @Model.Vacancy.Company.Name
+                    <span class="@(hasBanner ? "xl:truncate" : "")">@Model.Vacancy.Company.Name</span>
                     @if (Model.Vacancy.Company.IsVerified)
                     {
                         <iconify-icon icon="material-symbols:verified" class="text-[#2D9CDB] shrink-0"></iconify-icon>
@@ -47,10 +47,11 @@
         @if (hasBanner)
         {
             <div
-                class="w-full max-w-[730px] lg:w-[730px] h-[120px] sm:h-[170px] rounded-[15px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
+                class="relative w-full max-w-[730px] xl:w-[55%] xl:shrink-0 h-[120px] sm:h-[170px] rounded-[15px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
                 <img width="730" height="170" src="@(Model.Vacancy.BannerImage ?? Model.Vacancy.Company?.BannerImage ?? "")"
                      alt="@Localizer["advertise.title"]"
                      class="w-full h-full object-cover" loading="eager" decoding="async" fetchpriority="high">
+                <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
             </div>
         }
     </div>
@@ -69,10 +70,32 @@
 
             <div
                 class="mt-8 sm:mt-10 pt-6 border-t dark:border-gray-700 flex gap-4 sm:gap-6 text-[#95A1B0] font-bold text-xs sm:text-sm">
-                <button class="flex items-center gap-2 hover:text-[#009689] transition-colors">
-                    <iconify-icon icon="ph:share-network-bold"></iconify-icon>
-                    @Localizer["vacancy.detail.share"]
-                </button>
+                <div class="relative" id="share-wrap">
+                    <button type="button" id="share-toggle" onclick="toggleShare()" aria-haspopup="true" aria-expanded="false"
+                            class="flex items-center gap-2 hover:text-[#009689] transition-colors">
+                        <iconify-icon icon="ph:share-network-bold"></iconify-icon>
+                        @Localizer["vacancy.detail.share"]
+                    </button>
+                    <div id="share-menu" data-title="@Model.Vacancy.Name"
+                         class="hidden absolute left-0 bottom-full mb-2 w-52 py-1.5 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl shadow-xl z-20">
+                        <a data-share="linkedin" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                            <iconify-icon icon="ph:linkedin-logo-fill" class="text-lg text-[#0A66C2]"></iconify-icon> LinkedIn
+                        </a>
+                        <a data-share="whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                            <iconify-icon icon="ph:whatsapp-logo-fill" class="text-lg text-[#128C7E]"></iconify-icon> WhatsApp
+                        </a>
+                        <a data-share="telegram" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                            <iconify-icon icon="ph:telegram-logo-fill" class="text-lg text-[#229ED9]"></iconify-icon> Telegram
+                        </a>
+                        <a data-share="facebook" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                            <iconify-icon icon="ph:facebook-logo-fill" class="text-lg text-[#1877F2]"></iconify-icon> Facebook
+                        </a>
+                        <button type="button" onclick="copyShareLink()" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors border-t border-gray-100 dark:border-zinc-800">
+                            <iconify-icon icon="ph:link-bold" class="text-lg text-gray-500"></iconify-icon>
+                            <span id="share-copy-label" data-default="@Localizer["vacancy.detail.share_copy"]" data-done="@Localizer["vacancy.detail.share_copied"]">@Localizer["vacancy.detail.share_copy"]</span>
+                        </button>
+                    </div>
+                </div>
                 <button onclick="openModal()" class="flex items-center gap-2 hover:text-red-500 transition-colors">
                     <iconify-icon icon="ph:warning-circle-bold"></iconify-icon>
                     @Localizer["vacancy.detail.report"]
@@ -82,7 +105,7 @@
 
         <aside class="w-full lg:w-[400px] shrink-0">
                 <div
-                    class="max-w-[400px] w-full bg-white dark:bg-cyberDark border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden">
+                    class="lg:sticky lg:top-[112px] max-w-[400px] w-full bg-white dark:bg-cyberDark border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden">
                     <!-- Header -->
                     <div class="bg-[#0B1E33] text-white flex items-center justify-center gap-2 py-4 px-6">
                         <svg class="w-5 h-5 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2"
@@ -270,12 +293,12 @@
             </div>
         </div>
     }
-    <section>
+    <section class="pb-8">
         <div class="flex justify-between items-center mb-6 sm:mb-8">
             <h2 class="text-xl sm:text-3xl font-black text-black dark:text-white">@Localizer["vacancy.detail.more_ads"]</h2>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             @foreach (VacancyListDto v in Model.SimilarVacancies)
             {
                 <a href="/vacancies/@v.RouteKey"
@@ -312,7 +335,7 @@
             }
 
             <a asp-controller="Vacancy" asp-action="Index"
-               class="sm:hidden mt-4 text-center text-white bg-cyberGreen rounded-xl py-2 hover: cursor-pointer block">@Localizer["vacancy.detail.more"]</a>
+               class="sm:hidden col-span-full mt-1 text-center text-white bg-cyberGreen rounded-xl py-2 hover: cursor-pointer block">@Localizer["vacancy.detail.more"]</a>
         </div>
     </section>
 </main>
@@ -397,4 +420,55 @@
         box.classList.toggle('hidden', !show);
         box.classList.toggle('flex', show);
     }
+
+    var shareUrl = window.location.origin + window.location.pathname;
+
+    function toggleShare(force) {
+        var menu = document.getElementById('share-menu');
+        var open = force !== undefined ? force : menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !open);
+        document.getElementById('share-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function copyShareLink() {
+        var label = document.getElementById('share-copy-label');
+        function done() {
+            label.textContent = label.dataset.done;
+            setTimeout(function () { label.textContent = label.dataset.default; }, 2000);
+        }
+        function fallback() {
+            var input = document.createElement('input');
+            input.value = shareUrl;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            done();
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(shareUrl).then(done, fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    (function () {
+        var menu = document.getElementById('share-menu');
+        if (!menu) return;
+        var u = encodeURIComponent(shareUrl);
+        var t = encodeURIComponent(menu.dataset.title || document.title);
+        var links = {
+            linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + u,
+            whatsapp: 'https://wa.me/?text=' + t + '%20' + u,
+            telegram: 'https://t.me/share/url?url=' + u + '&text=' + t,
+            facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + u
+        };
+        menu.querySelectorAll('[data-share]').forEach(function (a) { a.href = links[a.dataset.share]; });
+        document.addEventListener('click', function (e) {
+            if (!document.getElementById('share-wrap').contains(e.target)) toggleShare(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') toggleShare(false);
+        });
+    })();
 </script>

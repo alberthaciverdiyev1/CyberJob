@@ -91,3 +91,51 @@
         transform: translate(calc(-50% + 48%), 0) scale(0.8);
     }
 }
+
+/* Banner zolağı: texnoloji tor + yaşıl işıq, kənarlarda axan işıq xətləri */
+.banner-band {
+    position: relative;
+    background-color: #0B2036;
+    background-image:
+        radial-gradient(ellipse 60% 70% at 50% 50%, rgba(26, 153, 141, 0.4), transparent 70%),
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+    border-top: 1px solid rgba(26, 153, 141, 0.4);
+    border-bottom: 1px solid rgba(26, 153, 141, 0.4);
+}
+
+.dark .banner-band {
+    background-color: #010C0F;
+    background-image:
+        radial-gradient(ellipse 60% 70% at 50% 50%, rgba(26, 153, 141, 0.35), transparent 70%),
+        linear-gradient(rgba(26, 153, 141, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26, 153, 141, 0.12) 1px, transparent 1px);
+    border-color: rgba(26, 153, 141, 0.35);
+}
+
+.banner-band::before,
+.banner-band::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #00D4AA, transparent);
+    animation: banner-scan 3s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.banner-band::before { top: 0; }
+.banner-band::after { bottom: 0; animation-delay: -1.5s; }
+
+@keyframes banner-scan {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .banner-band::before,
+    .banner-band::after { animation: none; opacity: 0; }
+}

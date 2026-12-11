@@ -54,7 +54,7 @@ function switchStats(tab) {
     });
 
     const activeBtn = document.getElementById('tab-' + tab);
-    activeBtn.className = 'stat-tab px-6 sm:px-10 py-2 bg-lightGreen text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm';
+    activeBtn.className = 'stat-tab px-6 sm:px-10 py-2 bg-[#13847A] text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm';
 
     if (tab === 'visitor') {
         document.getElementById('stat-daily').textContent = data.visitorDaily;

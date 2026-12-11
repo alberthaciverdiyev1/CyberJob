@@ -270,12 +270,13 @@
                         if (banner.Location == "small")
                         {
                             <div
-                                class="mt-10 overflow-hidden shadow-sm hidden lg:block"
+                                class="relative mt-10 overflow-hidden shadow-sm hidden lg:block"
                                 style="width: 271px; height: 450px; border-radius: 1px 1px 16px 16px;">
                                 @if (!string.IsNullOrEmpty(banner.Link))
                                 {
                                     <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">
                                         <img src="@banner.Image" width="271" height="450" alt="Banner" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async">
+                                        <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                                         <span class="absolute bottom-3 right-3 bg-white/90 text-gray-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
                                             <iconify-icon icon="ph:arrow-up-right-bold"></iconify-icon>
                                             @Localizer["banner.more"]
@@ -285,6 +286,7 @@
                                 else
                                 {
                                     <img src="@banner.Image" width="271" height="450" alt="Banner" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                                    <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                                 }
                             </div>
                             break;

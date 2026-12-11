@@ -1,60 +1,55 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isHome = controller == "" || controller == "Home";
+    var isVacancy = controller == "Vacancy";
+    var isRank = controller == "Rank";
+    var isServices = controller == "StaticPage" && action == "Services";
+
+    // Instagram tipli forma, əvvəlki rənglər: aktiv bölmə yaşıl + arxasında açıq kapsul
+    const string itemClass = "flex-1 flex items-center justify-center h-full rounded-full active:scale-90 transition-all duration-200";
+    string StateClass(bool active) => active ? "text-cyberGreen bg-white/[0.12]" : "text-gray-400 hover:text-cyberGreen";
 }
 
-<div id="mobile-bottom-nav"
-     class="fixed bottom-0 left-0 right-0 lg:hidden z-50 transition-all duration-500 ease-in-out"
-     style="transform: translateY(0); opacity: 1;">
-    <div class="px-4 pb-4 sm:pb-5">
-        <div class="relative bg-[#0B2036]/90 dark:bg-black/90 backdrop-blur-xl rounded-2xl border border-white/10 shadow-[0_-4px_30px_rgba(0,0,0,0.4)]">
-            <div class="flex items-center justify-around px-2 py-1">
+@* Alt menyu: üzən şüşə kapsul, yalnız ikonlar *@
+<nav id="mobile-bottom-nav"
+     class="fixed bottom-0 left-0 right-0 lg:hidden z-50 px-3 pb-3 transition-all duration-500 ease-in-out"
+     style="transform: translateY(0); opacity: 1; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));">
+    <div class="flex items-stretch h-[64px] p-1.5 rounded-full bg-[#0B2036]/90 dark:bg-black/90 backdrop-blur-xl border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]">
 
-                @* 1. Home *@
-                <a asp-controller="Home" asp-action="Index"
-                   class="relative flex flex-col items-center justify-center gap-0 py-2 w-[60px] transition-all duration-200
-                          @((controller == "" || controller == "Home") ? "text-cyberGreen" : "text-gray-400 hover:text-cyberGreen")">
-                    <iconify-icon icon="ph:house-simple" class="text-[22px]"></iconify-icon>
-                    <span class="text-[10px] font-medium leading-none mt-[3px]">@Localizer["mobile.home"]</span>
-                </a>
+        @* 1. Home *@
+        <a asp-controller="Home" asp-action="Index" aria-label="@Localizer["mobile.home"]"
+           class="@itemClass @StateClass(isHome)">
+            <iconify-icon icon="ph:house-simple" class="text-[22px]"></iconify-icon>
+        </a>
 
-                @* 2. Search *@
-                <a href="/vacancies"
-                   class="relative flex flex-col items-center justify-center gap-0 py-2 w-[60px] transition-all duration-200
-                          @(controller == "Vacancy" ? "text-cyberGreen" : "text-gray-400 hover:text-cyberGreen")">
-                    <iconify-icon icon="ph:magnifying-glass" class="text-[22px]"></iconify-icon>
-                    <span class="text-[10px] font-medium leading-none mt-[3px]">@Localizer["mobile.search"]</span>
-                </a>
+        @* 2. Search *@
+        <a href="/vacancies" aria-label="@Localizer["mobile.search"]"
+           class="@itemClass @StateClass(isVacancy)">
+            <iconify-icon icon="ph:magnifying-glass" class="text-[22px]"></iconify-icon>
+        </a>
 
-                @* 3. Center: iş çantası *@
-                <div class="relative -mt-5 flex-shrink-0">
-                    <a asp-controller="Vacancy" asp-action="Index"
-                       class="flex items-center justify-center w-[52px] h-[52px] rounded-full bg-gradient-to-br from-cyberGreen to-[#00b8a8] text-white shadow-lg shadow-cyberGreen/30 hover:shadow-cyberGreen/40 hover:scale-110 active:scale-90 transition-all duration-200"
-                       aria-label="Post vacancy">
-                        <iconify-icon icon="ph:suitcase" class="text-[26px]"></iconify-icon>
-                    </a>
-                </div>
+        @* 3. Center: iş çantası *@
+        <a asp-controller="Vacancy" asp-action="Index" aria-label="@Localizer["mobile.vacancies"]"
+           class="@itemClass @StateClass(false)">
+            <iconify-icon icon="ph:suitcase" class="text-[26px]"></iconify-icon>
+        </a>
 
-                @* 4. Leaderboard *@
-                <a asp-controller="Rank" asp-action="Index"
-                   class="relative flex flex-col items-center justify-center gap-0 py-2 w-[60px] transition-all duration-200
-                          @(controller == "Rank" ? "text-cyberGreen" : "text-gray-400 hover:text-cyberGreen")">
-                    <iconify-icon icon="ph:trophy" class="text-[22px]"></iconify-icon>
-                    <span class="text-[10px] font-medium leading-none mt-[3px]">@Localizer["mobile.leaderboard"]</span>
-                </a>
+        @* 4. Leaderboard *@
+        <a asp-controller="Rank" asp-action="Index" aria-label="@Localizer["mobile.leaderboard"]"
+           class="@itemClass @StateClass(isRank)">
+            <iconify-icon icon="ph:trophy" class="text-[22px]"></iconify-icon>
+        </a>
 
-                @* 5. Prices *@
-                <a asp-controller="StaticPage" asp-action="Services"
-                   class="relative flex flex-col items-center justify-center gap-0 py-2 w-[60px] transition-all duration-200
-                          @(controller == "StaticPage" && action == "Services" ? "text-cyberGreen" : "text-gray-400 hover:text-cyberGreen")">
-                    <iconify-icon icon="ph:currency-dollar" class="text-[22px]"></iconify-icon>
-                    <span class="text-[10px] font-medium leading-none mt-[3px]">@Localizer["nav.services"]</span>
-                </a>
+        @* 5. Prices *@
+        <a asp-controller="StaticPage" asp-action="Services" aria-label="@Localizer["nav.services"]"
+           class="@itemClass @StateClass(isServices)">
+            <iconify-icon icon="ph:currency-dollar" class="text-[22px]"></iconify-icon>
+        </a>
 
-            </div>
-        </div>
     </div>
-</div>
+</nav>
 
 <script>
 (function () {

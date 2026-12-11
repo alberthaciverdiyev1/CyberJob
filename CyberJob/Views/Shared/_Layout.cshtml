@@ -77,7 +77,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://code.iconify.design" crossorigin>
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://www.googletagmanager.com">
   <link rel="dns-prefetch" href="https://www.google-analytics.com">
   <link rel="dns-prefetch" href="https://code.iconify.design">
@@ -86,7 +85,8 @@
   @* Skriptlər render-i bloklamasın: defer ilə paralel yüklənir, DOMContentLoaded-dan əvvəl icra olunur. *@
   <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
   <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
 
   @await RenderSectionAsync("Styles", required: false)
@@ -125,11 +125,20 @@
     .no-theme-transition, .no-theme-transition * {
       transition: none !important;
     }
+
+    /* Light rejim: kartlar tam ağ yox, sönük ağ (göz yormasın).
+       Yalnız dark variantı olan səthlər — loqo qutuları təmiz ağ qalır. */
+    html:not(.dark) .bg-white[class*="dark:bg-"] {
+      background-color: #F7F9FB;
+    }
+    html:not(.dark) .bg-white[class*="dark:bg-"][class*="shadow"]:not([class*="shadow-["]) {
+      box-shadow: 0 1px 3px rgba(11, 32, 54, 0.06), 0 6px 16px rgba(11, 32, 54, 0.06);
+    }
   </style>
 
   <script>window._csrfToken = '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(csrfToken)';</script>
 </head>
-<body class="bg-gray-50 dark:bg-darkMode text-cyberMain dark:text-white antialiased">
+<body class="bg-pageLight dark:bg-darkMode text-cyberMain dark:text-white antialiased">
 @Html.Raw(await SettingHelper.GetScript("body"))
 
 @await Html.PartialAsync("_Header")
@@ -144,12 +153,12 @@
 
 @Html.Raw(await SettingHelper.GetScript("footer"))
 
-<script src="~/js/theme.js"></script>
+<script src="~/js/theme.js" asp-append-version="true"></script>
 
 <!-- Scroll to Top Button -->
 <button id="scroll-to-top"
         onclick="window.scrollTo({top:0,behavior:'smooth'})"
-        aria-label="Scroll to top"
+        aria-label="@Localizer["nav.scroll_top"]"
         class="fixed bottom-24 sm:bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-lightGreen text-white shadow-lg flex items-center justify-center transition-all duration-300 hover:bg-extraLightGreen hover:scale-110 active:scale-95 opacity-0 invisible translate-y-4">
     <iconify-icon icon="ph:arrow-up-bold" class="text-xl"></iconify-icon>
 </button>

@@ -38,7 +38,7 @@
     }
 }
 
-<section class="relative pt-16 sm:pt-[220px] pb-16 sm:pb-32 px-4 sm:px-8 overflow-hidden bg-[#0B2036] dark:bg-black"
+<section class="relative pt-16 sm:pt-28 lg:pt-[220px] pb-16 sm:pb-20 lg:pb-32 overflow-hidden bg-[#0B2036] dark:bg-black"
          style="@heroBg
          background-repeat: no-repeat;
          background-size: cover;
@@ -55,7 +55,7 @@
     <div
         class="absolute left-[25%] bottom-[10%] w-[500px] h-[500px] bg-cyberGreen/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
 
-    <div class="max-w-[1600px] mx-auto relative z-10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
         <div class="max-w-4xl mb-8 sm:mb-12">
             <h1 style="font-size: clamp(28px, 5vw, 48px); line-height: 1.1;" class="mb-4 font-bold text-white">
                 @Localizer["home.hero.title"]
@@ -76,7 +76,7 @@
             </div>
 
             <button type="submit" aria-label="@Localizer["home.search.button"]"
-                    class="flex items-center justify-center gap-2 bg-extraLightGreen text-white font-bold px-6 sm:px-32 py-3 sm:py-4 rounded-xl transition-all hover:bg-cyberGreen active:scale-95 text-base sm:text-lg whitespace-nowrap">
+                    class="flex items-center justify-center gap-2 bg-extraLightGreen text-cyberMain font-bold px-6 sm:px-14 lg:px-32 py-3 sm:py-4 rounded-xl transition-all hover:bg-cyberGreen active:scale-95 text-base sm:text-lg whitespace-nowrap">
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
 
@@ -89,7 +89,7 @@
 <section
     class="flex flex-col items-center font-sans text-black dark:text-white rounded-t-[40px] transition-colors duration-500">
 
-    <div class="py-5 sm:py-10 bg-gray-400 w-full overflow-hidden transition-colors duration-500">
+    <div class="banner-band py-5 sm:py-10 w-full overflow-hidden transition-colors duration-500">
         <div class="swiper banner-swiper w-full max-w-[1440px] mx-auto px-4">
             <div class="swiper-wrapper">
                 @foreach (var item in Model.Banners.Where(b => b.Location == "medium").Select((b, i) => (Banner: b, Index: i)))
@@ -97,12 +97,13 @@
                     var banner = item.Banner;
                     // İlk banner LCP elementidir — dərhal yüklənir; qalanları lazy.
                     var bannerLoading = item.Index == 0 ? "eager" : "lazy";
-                    var bannerPriority = item.Index == 0 ? "high" : "auto";
-                    <div class="swiper-slide">
+                    var bannerPriority = item.Index == 0 && Model.HeroBanner?.Image == null ? "high" : "auto";
+                    <div class="swiper-slide relative">
                         @if (!string.IsNullOrEmpty(banner.Link))
                         {
                             <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group rounded-[10px] overflow-hidden">
                                 <img src="@banner.Image" width="680" height="335" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                                 <span class="absolute bottom-3 right-3 bg-white/90 text-gray-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
                                     <iconify-icon icon="ph:arrow-up-right-bold"></iconify-icon>
                                     @Localizer["banner.more"]
@@ -112,6 +113,7 @@
                         else
                         {
                             <img src="@banner.Image" width="680" height="335" alt="" loading="@bannerLoading" fetchpriority="@bannerPriority" decoding="async" class="w-full h-full object-cover">
+                            <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                         }
                     </div>
                 }
@@ -152,6 +154,8 @@
         }
     </div>
 
+    @if (Model.PremiumVacancies.Any())
+    {
     <h2 class="text-2xl sm:text-3xl font-bold mt-10 sm:mt-16 mb-6 sm:mb-8 dark:text-white text-center">@Localizer["home.premium.title"]</h2>
     <div id="premium-ads-container"
          class="w-full max-w-[1600px] mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8 sm:mb-20">
@@ -162,11 +166,11 @@
                 <div
                     class="bg-white dark:bg-black rounded-[14px] p-3 md:p-4 h-full flex flex-col justify-between relative transition-colors border border-gray-100 dark:border-gray-800">
                     <div
-                        class="premium-badge-gradient absolute top-0 right-2 sm:right-auto sm:top-2 sm:left-1/2 sm:-translate-x-1/2 px-3 sm:px-6 py-1 sm:py-2 rounded-b-2xl sm:rounded-full text-white text-[10px] sm:text-sm font-bold uppercase z-10 shadow-sm">
+                        class="premium-badge-gradient absolute top-0 right-2 sm:right-auto sm:top-2 sm:left-1/2 sm:-translate-x-1/2 px-3 sm:px-6 py-1 sm:py-2 rounded-b-2xl sm:rounded-full text-[#2E2005] text-[10px] sm:text-sm font-bold uppercase z-10 shadow-sm">
                         @Localizer["home.premium.badge"]
                     </div>
 
-                    <div class="flex items-start gap-2.5 my-2 sm:mt-12 overflow-hidden">
+                    <div class="flex items-start gap-2.5 mt-4 mb-2 sm:mt-12 overflow-hidden">
                         <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
                             <img src="@vacancy.Company.Logo" width="64" height="64" alt="@vacancy.Company.Name"
                                  class="w-full h-full object-cover"/>
@@ -175,7 +179,7 @@
                             <h3 class="text-sm sm:text-md font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
                             <div class="mt-2 sm:mt-4 lg:mt-1 flex items-center justify-between w-full">
                                     <span
-                                        class="text-xs sm:text-md text-gray-400 font-semibold truncate flex items-center gap-1">
+                                        class="text-xs sm:text-md text-gray-600 dark:text-gray-400 font-semibold truncate flex items-center gap-1">
                                         @vacancy.Company.Name
                                         @if (vacancy.Company.IsVerified)
                                         {
@@ -189,16 +193,21 @@
 
                     <div class="mt-auto hidden sm:block">
                         <div class="w-full h-[0.5px] bg-gray-400/20 dark:bg-gray-800/40 mb-2"></div>
-                        <div class="flex justify-between items-center text-gray-400 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
                                 <span class="flex items-center gap-1"><iconify-icon icon="ph:clock" class="text-md"></iconify-icon> @vacancy.CreatedAt?.ToString("dd.MM.yyyy")</span>
                             <span class="flex items-center gap-1"><iconify-icon icon="ph:eye" class="text-md"></iconify-icon> @Localizer.Get("company.view_count", vacancy.ViewCount)</span>
-                            <span class="text-[#B7872B] font-bold ">@vacancy.Salary</span>
+                            <span class="text-[#8A6418] dark:text-[#B7872B] font-bold ">@vacancy.Salary</span>
                         </div>
                     </div>
                 </div>
             </a>
         }
     </div>
+    }
+    else
+    {
+        <div class="mt-10 sm:mt-16"></div>
+    }
 
     <h2 class="text-2xl sm:text-3xl font-bold mb-5 sm:mb-9 dark:text-white">@Localizer["home.latest.title"]</h2>
     <div id="latest-jobs-container"
@@ -217,7 +226,7 @@
                         <h3 class="text-sm sm:text-[16px] font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
                         <div class="mt-2 sm:mt-4 lg:mt-1 flex items-center justify-between w-full">
                                 <span
-                                    class="text-xs sm:text-md text-gray-400 font-semibold truncate flex items-center gap-1">
+                                    class="text-xs sm:text-md text-gray-600 dark:text-gray-400 font-semibold truncate flex items-center gap-1">
                                     @vacancy.Company.Name
                                     @if (vacancy.Company.IsVerified)
                                     {
@@ -230,10 +239,10 @@
                 </div>
                 <div class="mt-auto">
                     <div class="w-full h-[0.5px] bg-gray-400/20 dark:bg-gray-800/40 mb-2"></div>
-                    <div class="flex justify-between items-center text-gray-400 text-xs sm:text-sm">
+                    <div class="flex justify-between items-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
                         <span class="flex items-center gap-1"><iconify-icon icon="ph:clock"></iconify-icon> @vacancy.CreatedAt?.ToString("dd.MM.yyyy")</span>
                         <span class="flex items-center gap-1"><iconify-icon icon="ph:eye"></iconify-icon> @Localizer.Get("company.view_count", vacancy.ViewCount)</span>
-                        <span class="text-darkGreen font-bold">@vacancy.Salary</span>
+                        <span class="text-darkGreen dark:text-extraLightGreen font-bold">@vacancy.Salary</span>
                     </div>
                 </div>
             </a>
@@ -280,7 +289,7 @@
         <div
             class="inline-flex bg-white dark:bg-cyberMain p-1 rounded-xl mb-8 sm:mb-16 border dark:border-gray-800 transition-colors relative z-20">
             <button onclick="switchStats('visitor')"
-                    class="stat-tab px-6 sm:px-10 py-2 bg-lightGreen text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm"
+                    class="stat-tab px-6 sm:px-10 py-2 bg-[#13847A] text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm"
                     id="tab-visitor">
                 @Localizer["home.stats.visitor"]
             </button>
@@ -292,7 +301,7 @@
         </div>
 
         <div class="relative w-full flex flex-col items-center px-4 sm:px-10 py-3 mb-8 sm:mb-16">
-            <img src="~/images/statisticBg.svg" width="1440" height="496" loading="lazy" alt=""
+            <img src="~/images/statisticBg.svg" asp-append-version="true" width="1440" height="496" loading="lazy" alt=""
                  class="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-auto opacity-70 pointer-events-none max-h-[200px] sm:max-h-none">
 
             <div class="flex flex-wrap justify-center gap-6 sm:gap-12 mt-10 sm:mt-14 relative z-10"
@@ -341,6 +350,7 @@
                         <img src="@largeBanner.Image" width="1427" height="280"
                              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                              alt="" loading="lazy" decoding="async">
+                        <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                         <span class="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 bg-white/90 text-gray-900 text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 shadow-lg">
                             <iconify-icon icon="ph:arrow-up-right-bold" class="text-[10px] sm:text-xs"></iconify-icon>
                             @Localizer["banner.more"]
@@ -352,6 +362,7 @@
                     <img src="@largeBanner.Image" width="1427" height="280"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                          alt="" loading="lazy" decoding="async">
+                    <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                 }
             }
 
@@ -375,5 +386,5 @@
             vacancyTotal: @Model.VacancyTotal
         };
     </script>
-    <script src="~/js/home.js"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
 }
