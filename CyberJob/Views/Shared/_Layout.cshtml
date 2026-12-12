@@ -30,6 +30,34 @@
     {
         metaDescription = $"{Localizer["footer.tagline"]} {Localizer["footer.tagline2"]}";
     }
+
+    // Canonical və hreflang: az əsas ünvandır, en/ru "?lang=" ilə açılır (LanguageService belə oxuyur).
+    // Filtr, sıralama və axtarış parametrləri canonical-a düşmür, yalnız səhifə nömrəsi qalır.
+    // Detal səhifələri ViewData["CanonicalPath"] ilə slug-lı ünvanı verir (id ilə açılsa belə).
+    var currentLang = LangService.GetCurrentLanguage();
+    var siteOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var canonicalPath = ViewData["CanonicalPath"] as string ?? Context.Request.Path.Value ?? "/";
+    var pageQuery = int.TryParse(Context.Request.Query["page"].FirstOrDefault(), out var pageNumber) && pageNumber > 1
+        ? $"page={pageNumber}" : null;
+    string LangUrl(string lang)
+    {
+        var query = string.Join("&", new[] { pageQuery, lang == "az" ? null : $"lang={lang}" }.Where(q => q != null));
+        return siteOrigin + canonicalPath + (query.Length > 0 ? "?" + query : "");
+    }
+    string AbsoluteUrl(string url) => url.StartsWith("http") ? url : siteOrigin + "/" + url.TrimStart('/');
+    // Xəta səhifələrində (404/500) canonical və hreflang yazılmır
+    var isIndexablePage = Context.Response.StatusCode == 200;
+
+    // Sosial paylaşım (Open Graph / X): səhifənin şəkli, yoxdursa admin loqosu, o da yoxdursa sayt loqosu
+    var siteLogo = (await SettingHelper.Get("logo")).ToAdminUrlWithNoImage();
+    var shareImage = AbsoluteUrl(ViewData["OgImage"] as string is { Length: > 0 } pageImage
+        ? pageImage
+        : (string.IsNullOrWhiteSpace(siteLogo) ? "/images/cyberlogo.png" : siteLogo));
+    var ogLocale = currentLang switch { "en" => "en_US", "ru" => "ru_RU", _ => "az_AZ" };
+
+    // GA4 admin paneldəki header skriptində də varsa layout-dakı ikinci dəfə yüklənmir
+    var headerScripts = await SettingHelper.GetScript("header");
+    var gaInHeaderScripts = headerScripts.Contains("googletagmanager.com/gtag/js", StringComparison.OrdinalIgnoreCase);
 }
 @functions {
     // HTML teqlərini təmizləyib description üçün ~160 simvola qədər qısaldır
@@ -40,7 +68,7 @@
         var withBreaks = System.Text.RegularExpressions.Regex.Replace(text, "<(br|/p|/li|/h[1-6]|/div)[^>]*>", "\n", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         var decoded = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(withBreaks, "<[^>]+>", " "));
         var lines = decoded.Split('\n')
-            .Select(l => System.Text.RegularExpressions.Regex.Replace(l, "\\s+", " ").Trim())
+            .Select(l => System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(l, "\\s+", " "), " ([.,!?:;…])", "$1").Trim())
             .Where(l => l.Length > 0)
             .Select(l => ".!?:;…".Contains(l[^1]) ? l : l + ".");
         var plain = string.Join(" ", lines);
@@ -61,37 +89,55 @@
   {
     <meta name="keywords" content="@seoKeywords">
   }
+  @if (isIndexablePage)
+  {
+    <link rel="canonical" href="@LangUrl(currentLang)">
+    <link rel="alternate" hreflang="az" href="@LangUrl("az")">
+    <link rel="alternate" hreflang="en" href="@LangUrl("en")">
+    <link rel="alternate" hreflang="ru" href="@LangUrl("ru")">
+    <link rel="alternate" hreflang="x-default" href="@LangUrl("az")">
+  }
 
-  @* Google Analytics 4 (gtag.js) *@
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6VEY872S7S"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-6VEY872S7S');
-  </script>
+  <meta property="og:site_name" content="@siteName">
+  <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")">
+  <meta property="og:title" content="@fullTitle">
+  <meta property="og:description" content="@metaDescription">
+  <meta property="og:url" content="@LangUrl(currentLang)">
+  <meta property="og:image" content="@shareImage">
+  <meta property="og:locale" content="@ogLocale">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="@fullTitle">
+  <meta name="twitter:description" content="@metaDescription">
+  <meta name="twitter:image" content="@shareImage">
+
+  @if (!gaInHeaderScripts)
+  {
+    @* Google Analytics 4 (gtag.js) *@
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6VEY872S7S"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-6VEY872S7S');
+    </script>
+  }
 
   <link rel="icon" href="@faviconUrl">
   <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://code.iconify.design" crossorigin>
-  <link rel="preconnect" href="https://www.googletagmanager.com">
+  <link rel="preconnect" href="https://code.iconify.design">
+  <link rel="preconnect" href="https://api.iconify.design" crossorigin>
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com">
   <link rel="dns-prefetch" href="https://www.google-analytics.com">
-  <link rel="dns-prefetch" href="https://code.iconify.design">
   <link rel="dns-prefetch" href="https://unpkg.com">
 
   @* Skriptlər render-i bloklamasın: defer ilə paralel yüklənir, DOMContentLoaded-dan əvvəl icra olunur. *@
   <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-        rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
-  <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js" defer></script>
 
   @await RenderSectionAsync("Styles", required: false)
 
-  @Html.Raw(await SettingHelper.GetScript("header"))
+  @Html.Raw(headerScripts)
   <script>
     (function() {
       var theme = localStorage.getItem('theme');

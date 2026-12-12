@@ -4,6 +4,9 @@
 @{
     ViewData["Title"] = Model.Title;
     ViewData["Description"] = Model.Description;
+    ViewData["CanonicalPath"] = $"/blogs/{Model.RouteKey}";
+    ViewData["OgImage"] = Model.Image;
+    ViewData["OgType"] = "article";
 }
 
 @section Styles {

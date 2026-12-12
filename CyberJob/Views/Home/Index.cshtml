@@ -71,7 +71,7 @@
             <div
                 class="flex-1 flex items-center px-3 sm:px-6 bg-transparent sm:bg-gray-100 mx-2 rounded-xl border border-transparent focus-within:border-cyberGreen/30 transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" class="text-gray-400 w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" name="search" placeholder="@Localizer["home.search.placeholder"]"
+                <input type="text" name="search" placeholder="@Localizer["home.search.placeholder"]" aria-label="@Localizer["home.search.placeholder"]"
                        class="w-full py-3 sm:py-4 text-gray-700 focus:outline-none text-base sm:text-lg font-medium bg-transparent placeholder:text-gray-400">
             </div>
 
@@ -132,7 +132,7 @@
             @foreach (var category in Model.Categories)
             {
                 <a href="/vacancies?CategoryId=@category.Id"
-                   class="w-full min-h-[80px] sm:h-[100px] border-2 border-gray-200 dark:border-gray-800 shadow-sm rounded-2xl flex flex-col items-center justify-center gap-1 sm:gap-2 hover:border-[#00D4AA] cursor-pointer bg-white dark:bg-black group transition-all p-2">
+                   class="w-full min-h-[80px] sm:min-h-[88px] border-2 border-gray-200 dark:border-gray-800 shadow-sm rounded-2xl flex flex-col items-center justify-center gap-1 sm:gap-2 hover:border-[#00D4AA] cursor-pointer bg-white dark:bg-black group transition-all p-2">
 
                     <div class="flex items-center justify-center">
                         @if (!string.IsNullOrEmpty(category.Icon))
@@ -166,17 +166,20 @@
                 <div
                     class="bg-white dark:bg-black rounded-[14px] p-3 md:p-4 h-full flex flex-col justify-between relative transition-colors border border-gray-100 dark:border-gray-800">
                     <div
-                        class="premium-badge-gradient absolute top-0 right-2 sm:right-auto sm:top-2 sm:left-1/2 sm:-translate-x-1/2 px-3 sm:px-6 py-1 sm:py-2 rounded-b-2xl sm:rounded-full text-[#2E2005] text-[10px] sm:text-sm font-bold uppercase z-10 shadow-sm">
+                        class="premium-badge-gradient absolute top-0 right-2 sm:right-auto sm:top-2 sm:left-1/2 sm:-translate-x-1/2 px-3 sm:px-4 py-1 rounded-b-2xl sm:rounded-full text-[#2E2005] text-[10px] sm:text-xs font-bold uppercase z-10 shadow-sm">
                         @Localizer["home.premium.badge"]
                     </div>
 
-                    <div class="flex items-start gap-2.5 mt-4 mb-2 sm:mt-12 overflow-hidden">
+                    <div class="flex items-start gap-2.5 mt-4 mb-2 sm:mt-7 overflow-hidden">
                         <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
-                            <img src="@vacancy.Company.Logo" width="64" height="64" alt="@vacancy.Company.Name"
+                            <img src="@vacancy.Company.Logo" width="64" height="64" loading="lazy" decoding="async" alt="@vacancy.Company.Name"
                                  class="w-full h-full object-cover"/>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <h3 class="text-sm sm:text-md font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <h3 class="text-sm sm:text-md font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
+                                <partial name="_NewBadge" model="vacancy.CreatedAt" />
+                            </div>
                             <div class="mt-2 sm:mt-4 lg:mt-1 flex items-center justify-between w-full">
                                     <span
                                         class="text-xs sm:text-md text-gray-600 dark:text-gray-400 font-semibold truncate flex items-center gap-1">
@@ -219,11 +222,14 @@
                class="border border-gray-300 sm:border-gray-400 dark:border-gray-700 dark:bg-[#0a0a0a] min-h-[80px] flex flex-col relative px-3 sm:p-4 transition-all hover:-translate-y-1 shadow-sm rounded-2xl">
                 <div class="flex items-start gap-2.5 my-2 sm:mt-3 overflow-hidden">
                     <div class="size-14 sm:size-16 lg:size-10 rounded-full sm:rounded-md overflow-hidden shrink-0">
-                        <img src="@vacancy.Company.Logo" width="64" height="64" alt="@vacancy.Company.Name"
+                        <img src="@vacancy.Company.Logo" width="64" height="64" loading="lazy" decoding="async" alt="@vacancy.Company.Name"
                              class="w-full h-full object-cover"/>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <h3 class="text-sm sm:text-[16px] font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <h3 class="text-sm sm:text-[16px] font-bold text-black dark:text-white leading-tight truncate">@vacancy.Name</h3>
+                            <partial name="_NewBadge" model="vacancy.CreatedAt" />
+                        </div>
                         <div class="mt-2 sm:mt-4 lg:mt-1 flex items-center justify-between w-full">
                                 <span
                                     class="text-xs sm:text-md text-gray-600 dark:text-gray-400 font-semibold truncate flex items-center gap-1">
@@ -336,14 +342,21 @@
 
     </div>
 
+    @{
+        // Reklam ölçüləri: desktop 1427x280, mobil 385x111. Qutu şəklin nisbətində olur ki, kəsilməsin.
+        // Həm desktop, həm mobil banner varsa hər ekrana özününkü çıxır; biri varsa o hər yerdə göstərilir.
+        var largeBanners = Model.Banners.Where(b => b.Location == "large").ToList();
+        var largeDesktop = largeBanners.FirstOrDefault(b => b.IsDesktop);
+        var largeMobile = largeBanners.FirstOrDefault(b => !b.IsDesktop);
+        var largeItems = largeDesktop != null && largeMobile != null
+            ? new[] { (Banner: largeDesktop, Box: "hidden sm:block aspect-[1427/280]"), (Banner: largeMobile, Box: "sm:hidden aspect-[385/111]") }
+            : largeBanners.Take(1).Select(b => (Banner: b, Box: "aspect-[1427/280]")).ToArray();
+    }
     <section class="w-full flex justify-center px-4 mt-8 sm:mt-12">
-        <div
-            class="shadow-lg relative group w-full rounded-2xl overflow-hidden h-[111px] sm:h-[280px]">
-            @{
-                var largeBanner = Model.Banners.FirstOrDefault(b => b.Location == "large");
-            }
-            @if (largeBanner != null)
-            {
+        @foreach (var item in largeItems)
+        {
+            var largeBanner = item.Banner;
+            <div class="shadow-lg relative group w-full max-w-[1427px] rounded-2xl overflow-hidden @item.Box">
                 @if (!string.IsNullOrEmpty(largeBanner.Link))
                 {
                     <a href="@largeBanner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">
@@ -364,9 +377,8 @@
                          alt="" loading="lazy" decoding="async">
                     <span class="absolute top-2 right-2 z-10 bg-white/90 text-gray-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase leading-none px-2 py-1 rounded-md shadow-sm pointer-events-none">@Localizer["banner.ad_label"]</span>
                 }
-            }
-
-        </div>
+            </div>
+        }
     </section>
     <partial name="../Sections/_Subscribe"/>
 

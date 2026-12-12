@@ -1,0 +1,85 @@
+@*
+    Ortaq səhifələmə (vakansiyalar, şirkətlər).
+    ViewBag.CurrentPage / ViewBag.TotalPages controller-dən gəlir.
+    ViewData:
+      "PageUrl"  — səhifə linki, {0} yerinə səhifə nömrəsi yazılır (məs. "/companies?page={0}&search=x")
+      "Target"   — htmx-in yeniləyəcəyi konteyner (məs. "#companies-container")
+      "Include"  — (istəyə bağlı) sorğuya əlavə olunan form elementləri
+      "PushUrl"  — (istəyə bağlı) true olsa ünvan sətri yenilənir
+*@
+@{
+    int current = Convert.ToInt32(ViewBag.CurrentPage ?? 1);
+    int total = Convert.ToInt32(ViewBag.TotalPages ?? 0);
+    var pageUrl = ViewData["PageUrl"] as string ?? "?page={0}";
+    var target = ViewData["Target"] as string ?? "body";
+    var include = ViewData["Include"] as string;
+    var pushUrl = ViewData["PushUrl"] is true ? "true" : null;
+    // Siyahının başına qayıt: başlıq sticky olduğu üçün konteynerdə scroll-mt var
+    var swap = $"innerHTML show:{target}:top";
+
+    // Göstərilən nömrələr: ilk, son, aktiv və onun qonşuları; aradakı boşluq "…" ilə
+    var pages = new SortedSet<int> { 1, total };
+    for (var p = current - 1; p <= current + 1; p++)
+    {
+        if (p >= 1 && p <= total) pages.Add(p);
+    }
+
+    const string box = "w-10 h-10 sm:w-11 sm:h-11 shrink-0 inline-flex items-center justify-center rounded-xl text-sm font-bold transition-colors";
+    const string idle = "bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-lightGreen hover:text-lightGreen dark:hover:border-extraLightGreen dark:hover:text-extraLightGreen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lightGreen/50";
+    const string disabled = "bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-gray-800 text-gray-300 dark:text-gray-600 cursor-not-allowed";
+}
+
+@if (total > 1)
+{
+    <nav class="flex justify-center items-center gap-1.5 sm:gap-2 mt-8 sm:mt-12" aria-label="@Localizer["pagination.label"]">
+        @if (current > 1)
+        {
+            <button type="button" hx-get="@string.Format(pageUrl, current - 1)" hx-target="@target" hx-swap="@swap"
+                    hx-include="@include" hx-push-url="@pushUrl"
+                    class="@box @idle" aria-label="@Localizer["pagination.previous"]" title="@Localizer["pagination.previous"]">
+                <iconify-icon icon="ph:caret-left-bold" class="text-base" aria-hidden="true"></iconify-icon>
+            </button>
+        }
+        else
+        {
+            <span class="@box @disabled" aria-hidden="true">
+                <iconify-icon icon="ph:caret-left-bold" class="text-base"></iconify-icon>
+            </span>
+        }
+
+        @{ var previous = 0; }
+        @foreach (var p in pages)
+        {
+            if (p - previous > 1)
+            {
+                <span class="w-6 sm:w-8 text-center text-sm font-bold text-gray-400 dark:text-gray-500 select-none" aria-hidden="true">…</span>
+            }
+            if (p == current)
+            {
+                <span class="@box bg-lightGreen text-white shadow-md shadow-emerald-700/20" aria-current="page">@p</span>
+            }
+            else
+            {
+                <button type="button" hx-get="@string.Format(pageUrl, p)" hx-target="@target" hx-swap="@swap"
+                        hx-include="@include" hx-push-url="@pushUrl"
+                        class="@box @idle" aria-label="@Localizer.Get("pagination.page", p)">@p</button>
+            }
+            previous = p;
+        }
+
+        @if (current < total)
+        {
+            <button type="button" hx-get="@string.Format(pageUrl, current + 1)" hx-target="@target" hx-swap="@swap"
+                    hx-include="@include" hx-push-url="@pushUrl"
+                    class="@box @idle" aria-label="@Localizer["pagination.next"]" title="@Localizer["pagination.next"]">
+                <iconify-icon icon="ph:caret-right-bold" class="text-base" aria-hidden="true"></iconify-icon>
+            </button>
+        }
+        else
+        {
+            <span class="@box @disabled" aria-hidden="true">
+                <iconify-icon icon="ph:caret-right-bold" class="text-base"></iconify-icon>
+            </span>
+        }
+    </nav>
+}

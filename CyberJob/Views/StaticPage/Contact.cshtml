@@ -2,79 +2,79 @@
     ViewData["Title"] = Localizer["contact.title"];
     ViewData["Description"] = Localizer["contact.subtitle"];
 }
-<main class="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 py-8 sm:py-16">
-    <div class="text-center mb-12 sm:mb-16">
-        <h1 class="text-[28px] sm:text-[32px] md:text-[40px] font-black text-cyberDark dark:text-white mb-2">@Localizer["contact.title"]</h1>
+<main class="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 py-5 sm:py-6">
+    <div class="text-center mb-4">
+        <h1 class="text-3xl sm:text-4xl font-bold text-cyberDark dark:text-white">@Localizer["contact.title"]</h1>
     </div>
 
-    <div class="flex flex-col lg:flex-row gap-6 sm:gap-8 items-start">
+    <div class="flex flex-col lg:flex-row gap-5 sm:gap-6 items-stretch">
 
         <div
-            class="w-full lg:w-1/2 bg-white dark:bg-black rounded-2xl p-6 sm:p-8 md:p-12 shadow-sm border border-gray-50 dark:border-zinc-800">
-            <h2 class="text-[18px] sm:text-[20px] md:text-[24px] font-bold text-cyberDark dark:text-white mb-3 sm:mb-4">
+            class="w-full lg:w-1/2 bg-white dark:bg-black rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-50 dark:border-zinc-800">
+            <h2 class="text-[18px] sm:text-[20px] font-bold text-cyberDark dark:text-white mb-2 sm:mb-3">
                 @Localizer["contact.subtitle"]</h2>
-            <p class="text-[#4F5B67] dark:text-gray-400 text-[14px] sm:text-[16px] md:text-[18px] leading-relaxed mb-8 sm:mb-12">
+            <p class="text-[#4F5B67] dark:text-gray-400 text-[14px] sm:text-[15px] leading-relaxed mb-5 sm:mb-6">
                 @Localizer["contact.help_text"]
             </p>
 
-            <h3 class="text-[18px] sm:text-[20px] font-bold text-cyberDark dark:text-white mb-6 sm:mb-8">@Localizer["contact.contact_info"]</h3>
+            <h3 class="text-[16px] sm:text-[18px] font-bold text-cyberDark dark:text-white mb-4 sm:mb-5">@Localizer["contact.contact_info"]</h3>
 
-            <div class="space-y-6 sm:space-y-8">
-                <div class="flex items-center gap-4 sm:gap-5">
+            <div class="space-y-4 sm:space-y-5">
+                <div class="flex items-center gap-4">
                     <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#569894] flex items-center justify-center text-white text-lg sm:text-xl shrink-0">
-                        <iconify-icon icon="ph:phone-fill"></iconify-icon>
+                        class="w-11 h-11 rounded-xl bg-lightGreen/10 dark:bg-lightGreen/15 text-lightGreen dark:text-extraLightGreen flex items-center justify-center text-[22px] shrink-0">
+                        <iconify-icon icon="ph:phone-bold"></iconify-icon>
                     </div>
                     <div class="min-w-0">
-                        <p class="text-gray-400 text-xs sm:text-sm">@Localizer["contact.phone_title"]</p>
-                        <p class="text-cyberDark dark:text-white font-bold text-base sm:text-lg truncate">@(await SettingHelper.Get("phone_number"))</p>
+                        <p class="text-gray-500 dark:text-gray-400 text-[13px] font-medium">@Localizer["contact.phone_title"]</p>
+                        <p class="text-cyberDark dark:text-white font-semibold text-[15px] sm:text-base truncate">@(await SettingHelper.Get("phone_number"))</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-4 sm:gap-5">
+                <div class="flex items-center gap-4">
                     <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#569894] flex items-center justify-center text-white text-lg sm:text-xl shrink-0">
-                        <iconify-icon icon="ph:envelope-simple-fill"></iconify-icon>
+                        class="w-11 h-11 rounded-xl bg-lightGreen/10 dark:bg-lightGreen/15 text-lightGreen dark:text-extraLightGreen flex items-center justify-center text-[22px] shrink-0">
+                        <iconify-icon icon="ph:envelope-simple-bold"></iconify-icon>
                     </div>
                     <div class="min-w-0">
-                        <p class="text-gray-400 text-xs sm:text-sm">@Localizer["contact.email_title"]</p>
-                        <p class="text-cyberDark dark:text-white font-bold text-base sm:text-lg truncate">@(await SettingHelper.Get("mail"))</p>
+                        <p class="text-gray-500 dark:text-gray-400 text-[13px] font-medium">@Localizer["contact.email_title"]</p>
+                        <p class="text-cyberDark dark:text-white font-semibold text-[15px] sm:text-base truncate">@(await SettingHelper.Get("mail"))</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-4 sm:gap-5">
+                <div class="flex items-center gap-4">
                     <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#569894] flex items-center justify-center text-white text-lg sm:text-xl shrink-0">
-                        <iconify-icon icon="ph:map-pin-fill"></iconify-icon>
+                        class="w-11 h-11 rounded-xl bg-lightGreen/10 dark:bg-lightGreen/15 text-lightGreen dark:text-extraLightGreen flex items-center justify-center text-[22px] shrink-0">
+                        <iconify-icon icon="ph:map-pin-bold"></iconify-icon>
                     </div>
                     <div>
-                        <p class="text-gray-400 text-xs sm:text-sm">@Localizer["contact.address_title"]</p>
-                        <p class="text-cyberDark dark:text-white font-bold text-base sm:text-lg">@(await SettingHelper.Get("address"))</p>
+                        <p class="text-gray-500 dark:text-gray-400 text-[13px] font-medium">@Localizer["contact.address_title"]</p>
+                        <p class="text-cyberDark dark:text-white font-semibold text-[15px] sm:text-base">@(await SettingHelper.Get("address"))</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-4 sm:gap-5">
+                <div class="flex items-center gap-4">
                     <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#569894] flex items-center justify-center text-white text-lg sm:text-xl shrink-0">
-                        <iconify-icon icon="ph:clock-fill"></iconify-icon>
+                        class="w-11 h-11 rounded-xl bg-lightGreen/10 dark:bg-lightGreen/15 text-lightGreen dark:text-extraLightGreen flex items-center justify-center text-[22px] shrink-0">
+                        <iconify-icon icon="ph:clock-bold"></iconify-icon>
                     </div>
                     <div>
-                        <p class="text-gray-400 text-xs sm:text-sm">@Localizer["contact.working_hours_title"]</p>
-                        <p class="text-cyberDark dark:text-white font-bold text-base sm:text-lg">@(await SettingHelper.Get("working_hours"))</p>
+                        <p class="text-gray-500 dark:text-gray-400 text-[13px] font-medium">@Localizer["contact.working_hours_title"]</p>
+                        <p class="text-cyberDark dark:text-white font-semibold text-[15px] sm:text-base">@(await SettingHelper.Get("working_hours"))</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <div
-            class="w-full lg:w-1/2 bg-white dark:bg-black rounded-2xl p-6 sm:p-8 md:p-12 shadow-sm border border-gray-50 dark:border-zinc-800">
-            <h2 class="text-[18px] sm:text-[20px] md:text-[24px] font-bold text-cyberDark dark:text-white mb-3 sm:mb-4">
+            class="w-full lg:w-1/2 bg-white dark:bg-black rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-50 dark:border-zinc-800">
+            <h2 class="text-[18px] sm:text-[20px] font-bold text-cyberDark dark:text-white mb-2 sm:mb-3">
                 @Localizer["contact.social_title"]</h2>
-            <p class="text-[#4F5B67] dark:text-gray-400 text-[14px] sm:text-[16px] mb-6 sm:mb-8">
+            <p class="text-[#4F5B67] dark:text-gray-400 text-[14px] sm:text-[15px] mb-5 sm:mb-6">
                 @Localizer["contact.social_subtitle"]
             </p>
 
-   <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 justify-items-center">
+   <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 justify-items-center">
 
     <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))" target="_blank" rel="noopener noreferrer" class="w-full max-w-[170px] bg-green-500 p-3 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2">
         <div class="bg-white/95 text-green-700 text-center font-bold py-1 px-2 rounded-lg mb-3 text-sm">@Localizer["contact.follow_us"]</div>
@@ -83,9 +83,7 @@
                 @Html.Raw(SettingHelper.GenerateQrSvg(await SettingHelper.GetSocialUrl("whatsapp_number")))
             </div>
         </div>
-        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-2 text-sm">
-            WhatsApp
-        </p>
+        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-1.5 text-sm"><iconify-icon icon="ph:whatsapp-logo-fill" class="text-lg"></iconify-icon>WhatsApp</p>
     </a>
 
     <a href="@(await SettingHelper.GetSocialUrl("whatsapp_business_number"))" target="_blank" rel="noopener noreferrer" class="w-full max-w-[170px] bg-green-600 p-3 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2">
@@ -95,7 +93,7 @@
                 @Html.Raw(SettingHelper.GenerateQrSvg(await SettingHelper.GetSocialUrl("whatsapp_business_number")))
             </div>
         </div>
-        <p class="pt-3 text-white font-semibold text-center text-sm">WhatsApp Business</p>
+        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-1 text-[13px] whitespace-nowrap"><iconify-icon icon="ph:whatsapp-logo-fill" class="text-lg shrink-0"></iconify-icon>WhatsApp Business</p>
     </a>
 
     <div class="w-full max-w-[170px] bg-blue-600 p-3 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2">
@@ -105,7 +103,7 @@
                 @Html.Raw(SettingHelper.GenerateQrSvg(await SettingHelper.Get("facebook_url")))
             </div>
         </div>
-        <p class="pt-3 text-white font-semibold text-center text-sm">Facebook</p>
+        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-1.5 text-sm"><iconify-icon icon="ph:facebook-logo-fill" class="text-lg shrink-0"></iconify-icon>Facebook</p>
     </div>
 
     <div class="w-full max-w-[170px] bg-blue-700 p-3 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2">
@@ -115,7 +113,7 @@
                 @Html.Raw(SettingHelper.GenerateQrSvg(await SettingHelper.Get("linkedin_url")))
             </div>
         </div>
-        <p class="pt-3 text-white font-semibold text-center text-sm">Linkedin</p>
+        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-1.5 text-sm"><iconify-icon icon="ph:linkedin-logo-fill" class="text-lg shrink-0"></iconify-icon>LinkedIn</p>
     </div>
 
     <a href="@(await SettingHelper.GetSocialUrl("telegram_number"))" target="_blank" rel="noopener noreferrer" class="w-full max-w-[170px] bg-sky-500 p-3 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2">
@@ -125,7 +123,7 @@
                 @Html.Raw(SettingHelper.GenerateQrSvg(await SettingHelper.GetSocialUrl("telegram_number")))
             </div>
         </div>
-        <p class="pt-3 text-white font-semibold text-center text-sm">Telegram</p>
+        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-1.5 text-sm"><iconify-icon icon="ph:telegram-logo-fill" class="text-lg shrink-0"></iconify-icon>Telegram</p>
     </a>
 
     <div class="w-full max-w-[170px] bg-gradient-to-br from-purple-500 to-pink-500 p-3 rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2">
@@ -135,7 +133,7 @@
                 @Html.Raw(SettingHelper.GenerateQrSvg(await SettingHelper.Get("instagram_url")))
             </div>
         </div>
-        <p class="pt-3 text-white font-semibold text-center text-sm">Instagram</p>
+        <p class="pt-3 text-white font-semibold text-center flex items-center justify-center gap-1.5 text-sm"><iconify-icon icon="ph:instagram-logo-fill" class="text-lg shrink-0"></iconify-icon>Instagram</p>
     </div>
 
 </div>
