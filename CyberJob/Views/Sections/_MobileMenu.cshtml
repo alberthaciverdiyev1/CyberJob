@@ -10,6 +10,8 @@
     // Instagram tipli forma, əvvəlki rənglər: aktiv bölmə yaşıl + arxasında açıq kapsul
     const string itemClass = "flex-1 flex items-center justify-center h-full rounded-full active:scale-90 transition-all duration-200";
     string StateClass(bool active) => active ? "text-cyberGreen bg-white/[0.12]" : "text-gray-400 hover:text-cyberGreen";
+    // Phosphor ikonları: aktiv bölmə dolu (fill), digərləri qalın xətli (bold)
+    string Icon(string name, bool active) => $"ph:{name}-{(active ? "fill" : "bold")}";
 }
 
 @* Alt menyu: üzən şüşə kapsul, yalnız ikonlar *@
@@ -21,31 +23,31 @@
         @* 1. Home *@
         <a asp-controller="Home" asp-action="Index" aria-label="@Localizer["mobile.home"]"
            class="@itemClass @StateClass(isHome)">
-            <iconify-icon icon="ph:house-simple" class="text-[22px]"></iconify-icon>
+            <iconify-icon icon="@Icon("house", isHome)" class="text-2xl"></iconify-icon>
         </a>
 
         @* 2. Search *@
         <a href="/vacancies" aria-label="@Localizer["mobile.search"]"
            class="@itemClass @StateClass(isVacancy)">
-            <iconify-icon icon="ph:magnifying-glass" class="text-[22px]"></iconify-icon>
+            <iconify-icon icon="@Icon("magnifying-glass", isVacancy)" class="text-2xl"></iconify-icon>
         </a>
 
         @* 3. Center: iş çantası *@
         <a asp-controller="Vacancy" asp-action="Index" aria-label="@Localizer["mobile.vacancies"]"
            class="@itemClass @StateClass(false)">
-            <iconify-icon icon="ph:suitcase" class="text-[26px]"></iconify-icon>
+            <iconify-icon icon="@Icon("briefcase", false)" class="text-2xl"></iconify-icon>
         </a>
 
         @* 4. Leaderboard *@
         <a asp-controller="Rank" asp-action="Index" aria-label="@Localizer["mobile.leaderboard"]"
            class="@itemClass @StateClass(isRank)">
-            <iconify-icon icon="ph:trophy" class="text-[22px]"></iconify-icon>
+            <iconify-icon icon="@Icon("trophy", isRank)" class="text-2xl"></iconify-icon>
         </a>
 
         @* 5. Prices *@
         <a asp-controller="StaticPage" asp-action="Services" aria-label="@Localizer["nav.services"]"
            class="@itemClass @StateClass(isServices)">
-            <iconify-icon icon="ph:currency-dollar" class="text-[22px]"></iconify-icon>
+            <iconify-icon icon="@Icon("tag", isServices)" class="text-2xl"></iconify-icon>
         </a>
 
     </div>

@@ -4,6 +4,10 @@
     int i = 0;
     var allBanners = (ViewBag.Banners as IEnumerable<BannerDto>) ?? Enumerable.Empty<BannerDto>();
     var listBanners = allBanners.Where(b => b.Location == "vacancy_card_between").ToList();
+    // Reklam ölçüləri: desktop 911x115, mobil 361x81. Hər ikisi varsa hər ekrana özününkü çıxır.
+    var listDesktop = listBanners.Where(b => b.IsDesktop).ToList();
+    var listMobile = listBanners.Where(b => !b.IsDesktop).ToList();
+    bool splitListBanners = listDesktop.Count > 0 && listMobile.Count > 0;
     int bannerIndex = 0;
 }
 
@@ -13,7 +17,7 @@
        class="block relative bg-white dark:bg-black shadow-sm
                 flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-6 py-4 sm:py-0 transition-all
                 hover:shadow-md cursor-pointer
-                 w-full no-underline min-h-24 sm:min-h-28 rounded-3xl mb-4 overflow-hidden
+                 w-full no-underline min-h-24 rounded-3xl mb-3 overflow-hidden
                      @(vacancy.IsPremium ? "premium-card pt-8 sm:pt-0" : "border-2 border-white dark:border-zinc-800 hover:border-extraLightGreen dark:hover:border-extraLightGreen bg-white dark:bg-black")
                 ">
         @if (vacancy.IsPremium)
@@ -22,14 +26,17 @@
                 <span class="text-[11px] sm:text-sm font-bold text-gray-100 uppercase tracking-wider">@Localizer["home.premium.badge"]</span>
             </div>
         }
-        <div class="flex items-center gap-4 sm:gap-6 w-full sm:flex-1 sm:min-w-0">
-            <div class="flex items-center justify-center overflow-hidden shrink-0 border border-gray-100 dark:border-gray-700 w-14 h-14 sm:w-20 sm:h-20 rounded-lg">
+        <div class="flex items-center gap-4 sm:gap-5 w-full sm:flex-1 sm:min-w-0">
+            <div class="flex items-center justify-center overflow-hidden shrink-0 border border-gray-100 dark:border-gray-700 w-14 h-14 sm:w-16 sm:h-16 rounded-lg">
                 <img src="@vacancy.Company.Logo" width="80" height="80" class="w-full h-full object-cover" alt="@vacancy.Company.Name" loading="lazy" decoding="async">
             </div>
 
             <div class="flex flex-col justify-center min-w-0 flex-1">
-                <h3 class="font-bold text-base sm:text-xl dark:text-white leading-tight mb-0.5 sm:mb-1 truncate">@vacancy.Name</h3>
-                <p class="text-gray-400 font-semibold text-sm sm:text-lg flex items-center gap-2 min-w-0">
+                <div class="flex items-center gap-2 min-w-0 mb-0.5 sm:mb-1">
+                    <h2 class="font-bold text-base sm:text-lg dark:text-white leading-tight truncate">@vacancy.Name</h2>
+                    <partial name="_NewBadge" model="vacancy.CreatedAt" />
+                </div>
+                <p class="text-gray-500 dark:text-gray-400 font-semibold text-sm sm:text-base flex items-center gap-2 min-w-0">
                     <span class="truncate">@vacancy.Company.Name</span>
                     @if (vacancy.Company.IsVerified)
                     {
@@ -37,13 +44,13 @@
                     }
                     <span>@vacancy.CityName</span>
                 </p>
-                <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm text-gray-400 mt-0.5 sm:mt-1 font-semibold">
+                <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5 sm:mt-1 font-semibold">
                     <span class="flex items-center gap-1 sm:gap-1.5">
-                        <iconify-icon icon="ph:clock" class="text-base sm:text-xl"></iconify-icon>
+                        <iconify-icon icon="ph:clock" class="text-base sm:text-lg"></iconify-icon>
                         @vacancy.CreatedAt?.ToString("dd.MM.yyyy")
                         </span>
                     <span class="flex items-center gap-1 sm:gap-1.5">
-                        <iconify-icon icon="ph:eye" class="text-base sm:text-xl"></iconify-icon>
+                        <iconify-icon icon="ph:eye" class="text-base sm:text-lg"></iconify-icon>
                         @Localizer.Get("company.view_count", vacancy.ViewCount)
                     </span>
                 </div>
@@ -51,17 +58,26 @@
         </div>
 
         <div class="text-right shrink-0 mt-2 sm:mt-0 self-end sm:self-center whitespace-nowrap">
-            <p class="text-darkGreen font-bold text-sm sm:text-md">@vacancy.Salary</p>
+            <p class="text-darkGreen dark:text-extraLightGreen font-bold text-sm sm:text-md">@vacancy.Salary</p>
         </div>
     </a>
 
     if (i == 4 || i == 14 || i == 29 || i == 44 || i == 59)
     {
-        var banner = listBanners.Count > 0 ? listBanners[bannerIndex % listBanners.Count] : null;
+        var bannerItems = splitListBanners
+            ? new[]
+            {
+                (Banner: listDesktop[bannerIndex % listDesktop.Count], Box: "hidden sm:block aspect-[911/115]"),
+                (Banner: listMobile[bannerIndex % listMobile.Count], Box: "sm:hidden aspect-[361/81]")
+            }
+            : listBanners.Count > 0
+                ? new[] { (Banner: listBanners[bannerIndex % listBanners.Count], Box: "aspect-[911/115]") }
+                : Array.Empty<(BannerDto Banner, string Box)>();
         bannerIndex++;
-        if (banner != null)
+        foreach (var item in bannerItems)
         {
-            <div class="relative my-4 sm:my-6 overflow-hidden w-full h-[81px] sm:h-[115px] rounded-2xl">
+            var banner = item.Banner;
+            <div class="relative my-4 sm:my-6 overflow-hidden w-full rounded-2xl @item.Box">
                 @if (!string.IsNullOrEmpty(banner.Link))
                 {
                     <a href="@banner.Link" target="_blank" rel="noopener noreferrer" class="relative block w-full h-full group">

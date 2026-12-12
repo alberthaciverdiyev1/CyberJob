@@ -1,55 +1,165 @@
+@using Microsoft.AspNetCore.Diagnostics
 @{
-    ViewData["Title"] = Localizer["notfound.title"];
-    ViewData["Description"] = Localizer["notfound.subtitle"];
+    // /vacancies/{slug} və ya /vacancies/{id} tapılmayanda (vaxtı keçib, bağlanıb və ya silinib)
+    // adi 404 əvəzinə ayrıca "Oops..." ekranı göstərilir. Yol UseStatusCodePagesWithReExecute-dən gəlir.
+    var originalPath = Context.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath ?? "";
+    var pathParts = originalPath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+    var isExpiredVacancy = pathParts.Length == 2 && pathParts[0].Equals("vacancies", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["Title"] = isExpiredVacancy ? Localizer["notfound.expired.title"] : Localizer["notfound.title"];
+    ViewData["Description"] = isExpiredVacancy ? Localizer["notfound.expired.subtitle"] : Localizer["notfound.subtitle"];
 }
 
-<div class="min-h-[70vh] flex items-center justify-center px-4 sm:px-8">
-    <div class="text-center max-w-2xl mx-auto">
-        <!-- 404 Text -->
-        <div class="relative mb-10">
-            <div class="text-[140px] sm:text-[200px] font-black leading-none tracking-tighter select-none">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyberGreen to-lightGreen">4</span>
-                <span class="text-transparent bg-clip-text bg-gradient-to-b from-gray-300 to-gray-500 dark:from-gray-600 dark:to-gray-800">0</span>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-lightGreen to-cyberGreen">4</span>
+@if (isExpiredVacancy)
+{
+    <style>
+        .exp-float { animation: exp-float 4s ease-in-out infinite; transform-origin: center; }
+        .exp-tilt { animation: exp-tilt 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+        .exp-glass { animation: exp-glass 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        .exp-drip { animation: exp-drip 1.6s ease-in infinite; }
+        .exp-blink { animation: exp-blink 2.4s steps(1) infinite; }
+        .exp-spark { animation: exp-spark 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        .exp-spark.d2 { animation-delay: 1s; }
+        .exp-spark.d3 { animation-delay: 2s; }
+        @@keyframes exp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @@keyframes exp-tilt { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        @@keyframes exp-glass { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-12deg); } 90% { transform: rotate(8deg); } }
+        @@keyframes exp-drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(18px); opacity: 0; } }
+        @@keyframes exp-blink { 0%, 90% { opacity: 1; } 92%, 98% { opacity: .2; } }
+        @@keyframes exp-spark { 0%, 100% { transform: scale(.6); opacity: .3; } 50% { transform: scale(1); opacity: 1; } }
+        @@media (prefers-reduced-motion: reduce) {
+            .exp-float, .exp-tilt, .exp-glass, .exp-drip, .exp-blink, .exp-spark { animation: none; }
+        }
+    </style>
+
+    <div class="min-h-[70vh] flex items-center justify-center px-4 sm:px-8 py-10 sm:py-14">
+        <div class="text-center max-w-2xl mx-auto">
+            <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-cyberMain dark:text-white mb-8">@Localizer["notfound.expired.title"]</h1>
+
+            <!-- İllüstrasiya: vaxtı bitmiş vakansiya kartı və boşalmış qum saatı -->
+            <div class="exp-float relative mx-auto mb-8 w-full max-w-[420px] aspect-[420/260] rounded-[28px] bg-white dark:bg-[#0a0a0a] border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+                <svg viewBox="0 0 420 260" class="w-full h-full" role="img" aria-label="@Localizer["notfound.expired.subtitle"]">
+                    <defs>
+                        <linearGradient id="exp-grad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#009689"/>
+                            <stop offset="1" stop-color="#2D9CDB"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- arxa fon nöqtələri -->
+                    <g class="text-gray-200 dark:text-gray-800" fill="currentColor">
+                        <circle cx="30" cy="30" r="3"/><circle cx="60" cy="30" r="3"/><circle cx="30" cy="60" r="3"/>
+                        <circle cx="390" cy="230" r="3"/><circle cx="360" cy="230" r="3"/><circle cx="390" cy="200" r="3"/>
+                    </g>
+
+                    <!-- vakansiya kartı -->
+                    <g class="exp-tilt">
+                        <rect x="60" y="62" width="190" height="150" rx="18" class="fill-gray-50 stroke-gray-200 dark:fill-[#141414] dark:stroke-gray-700" stroke-width="2"/>
+                        <rect x="80" y="82" width="38" height="38" rx="10" fill="url(#exp-grad)" opacity=".9"/>
+                        <rect x="92" y="95" width="14" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2.5"/>
+                        <path d="M95 95v-3h8v3" fill="none" stroke="#fff" stroke-width="2.5"/>
+                        <rect x="130" y="86" width="96" height="10" rx="5" class="fill-gray-300 dark:fill-gray-600"/>
+                        <rect x="130" y="104" width="64" height="8" rx="4" class="fill-gray-200 dark:fill-gray-700"/>
+                        <rect x="80" y="138" width="146" height="8" rx="4" class="fill-gray-200 dark:fill-gray-700"/>
+                        <rect x="80" y="154" width="120" height="8" rx="4" class="fill-gray-200 dark:fill-gray-700"/>
+                        <rect x="80" y="178" width="70" height="20" rx="10" class="fill-gray-200 dark:fill-gray-700"/>
+                        <!-- "vaxtı bitib" möhürü -->
+                        <g transform="rotate(-14 190 175)" class="exp-blink">
+                            <rect x="150" y="160" width="84" height="32" rx="8" fill="none" stroke="#EF4444" stroke-width="3" stroke-dasharray="6 4"/>
+                            <path d="M170 176h44" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="162" cy="176" r="4" fill="#EF4444"/>
+                        </g>
+                    </g>
+
+                    <!-- qum saatı -->
+                    <g class="exp-glass">
+                        <rect x="282" y="58" width="76" height="10" rx="5" class="fill-cyberMain dark:fill-gray-300"/>
+                        <rect x="282" y="190" width="76" height="10" rx="5" class="fill-cyberMain dark:fill-gray-300"/>
+                        <path d="M292 68h56c0 34-22 44-22 61s22 27 22 61h-56c0-34 22-44 22-61s-22-27-22-61z" class="fill-white/70 stroke-cyberMain dark:fill-white/5 dark:stroke-gray-300" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- yuxarıda qum qurtarıb, aşağıda yığılıb -->
+                        <path d="M300 188c4-18 14-24 20-24s16 6 20 24z" fill="url(#exp-grad)"/>
+                        <circle cx="320" cy="134" r="2.5" fill="#009689" class="exp-drip"/>
+                        <circle cx="320" cy="134" r="2" fill="#009689" class="exp-drip" style="animation-delay:.8s"/>
+                    </g>
+
+                    <!-- parıltılar -->
+                    <g fill="#00D4AA">
+                        <path class="exp-spark" d="M380 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+                        <path class="exp-spark d2" d="M268 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+                        <path class="exp-spark d3" d="M40 200l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+                    </g>
+                </svg>
             </div>
-            <!-- Decorative elements -->
-            <div class="absolute -top-4 -right-4 sm:-top-8 sm:-right-8 text-gray-200 dark:text-gray-800 select-none">
-                <iconify-icon icon="ph:hexagon" class="text-6xl sm:text-8xl opacity-30"></iconify-icon>
-            </div>
-            <div class="absolute -bottom-2 -left-2 sm:-bottom-4 sm:-left-4 text-gray-200 dark:text-gray-800 select-none">
-                <iconify-icon icon="ph:hexagon" class="text-4xl sm:text-6xl opacity-20"></iconify-icon>
+
+            <p class="text-xl sm:text-2xl font-bold text-black dark:text-white mb-3">@Localizer["notfound.expired.subtitle"]</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm sm:text-base mb-9 max-w-lg mx-auto">@Localizer["notfound.expired.desc"]</p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="/vacancies"
+                   class="inline-flex items-center gap-2 bg-cyberGreen hover:bg-darkGreen text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg shadow-emerald-900/20 group">
+                    <iconify-icon icon="ph:caret-left-fill" class="text-lg group-hover:-translate-x-0.5 transition-transform"></iconify-icon>
+                    <span>@Localizer["notfound.expired.cta"]</span>
+                </a>
+                <a href="/"
+                   class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-white dark:bg-transparent border border-gray-300 dark:border-gray-700 text-sm font-bold text-black dark:text-gray-200 hover:border-cyberGreen transition-colors">
+                    <iconify-icon icon="ph:house-bold" class="text-lg"></iconify-icon>
+                    <span>@Localizer["notfound.home"]</span>
+                </a>
             </div>
         </div>
-
-        <!-- Robot / Error illustration -->
-        <div class="flex justify-center mb-8">
-            <div class="relative">
-                <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gray-100 dark:bg-zinc-900 border-2 border-gray-200 dark:border-zinc-800 flex items-center justify-center">
-                    <iconify-icon icon="ph:robot" class="text-6xl sm:text-7xl text-gray-300 dark:text-gray-600"></iconify-icon>
-                </div>
-                <!-- Small question mark above -->
-                <div class="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-cyberGreen/10 border border-cyberGreen/20 flex items-center justify-center">
-                    <iconify-icon icon="ph:question" class="text-xl text-cyberGreen"></iconify-icon>
-                </div>
-            </div>
-        </div>
-
-        <!-- Error Code Badge -->
-        <div class="inline-flex items-center gap-2 bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-full px-4 py-1.5 mb-6">
-            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">@Localizer["notfound.error_code"]:</span>
-            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">404</span>
-        </div>
-
-        <!-- Message -->
-        <h1 class="text-3xl sm:text-4xl font-bold dark:text-white mb-4">@Localizer["notfound.title"]</h1>
-        <p class="text-gray-500 dark:text-gray-400 text-base sm:text-lg mb-2">@Localizer["notfound.subtitle"]</p>
-        <p class="text-gray-400 dark:text-gray-500 text-sm sm:text-base mb-10">@Localizer["notfound.desc"]</p>
-
-        <!-- Home Button -->
-        <a href="/"
-           class="inline-flex items-center gap-3 bg-cyberGreen hover:bg-darkGreen text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg shadow-emerald-900/20 group">
-            <iconify-icon icon="ph:house-bold" class="text-xl group-hover:-translate-y-0.5 transition-transform"></iconify-icon>
-            <span>@Localizer["notfound.home"]</span>
-        </a>
     </div>
-</div>
+}
+else
+{
+
+    <div class="min-h-[70vh] flex items-center justify-center px-4 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto">
+            <!-- 404 Text -->
+            <div class="relative mb-10">
+                <div class="text-[140px] sm:text-[200px] font-black leading-none tracking-tighter select-none">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyberGreen to-lightGreen">4</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-b from-gray-300 to-gray-500 dark:from-gray-600 dark:to-gray-800">0</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-lightGreen to-cyberGreen">4</span>
+                </div>
+                <!-- Decorative elements -->
+                <div class="absolute -top-4 -right-4 sm:-top-8 sm:-right-8 text-gray-200 dark:text-gray-800 select-none">
+                    <iconify-icon icon="ph:hexagon" class="text-6xl sm:text-8xl opacity-30"></iconify-icon>
+                </div>
+                <div class="absolute -bottom-2 -left-2 sm:-bottom-4 sm:-left-4 text-gray-200 dark:text-gray-800 select-none">
+                    <iconify-icon icon="ph:hexagon" class="text-4xl sm:text-6xl opacity-20"></iconify-icon>
+                </div>
+            </div>
+
+            <!-- Robot / Error illustration -->
+            <div class="flex justify-center mb-8">
+                <div class="relative">
+                    <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gray-100 dark:bg-zinc-900 border-2 border-gray-200 dark:border-zinc-800 flex items-center justify-center">
+                        <iconify-icon icon="ph:robot" class="text-6xl sm:text-7xl text-gray-300 dark:text-gray-600"></iconify-icon>
+                    </div>
+                    <!-- Small question mark above -->
+                    <div class="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-cyberGreen/10 border border-cyberGreen/20 flex items-center justify-center">
+                        <iconify-icon icon="ph:question" class="text-xl text-cyberGreen"></iconify-icon>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Code Badge -->
+            <div class="inline-flex items-center gap-2 bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-full px-4 py-1.5 mb-6">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">@Localizer["notfound.error_code"]:</span>
+                <span class="text-sm font-bold text-gray-700 dark:text-gray-300">404</span>
+            </div>
+
+            <!-- Message -->
+            <h1 class="text-3xl sm:text-4xl font-bold dark:text-white mb-4">@Localizer["notfound.title"]</h1>
+            <p class="text-gray-500 dark:text-gray-400 text-base sm:text-lg mb-2">@Localizer["notfound.subtitle"]</p>
+            <p class="text-gray-400 dark:text-gray-500 text-sm sm:text-base mb-10">@Localizer["notfound.desc"]</p>
+
+            <!-- Home Button -->
+            <a href="/"
+               class="inline-flex items-center gap-3 bg-cyberGreen hover:bg-darkGreen text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg shadow-emerald-900/20 group">
+                <iconify-icon icon="ph:house-bold" class="text-xl group-hover:-translate-y-0.5 transition-transform"></iconify-icon>
+                <span>@Localizer["notfound.home"]</span>
+            </a>
+        </div>
+    </div>
+}

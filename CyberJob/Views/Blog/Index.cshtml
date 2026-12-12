@@ -19,33 +19,33 @@
             <form action="/blogs" method="get" class="w-full max-w-[750px] bg-white dark:bg-[#1A2332] min-h-[52px] rounded-xl flex items-center p-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
                 <iconify-icon icon="ph:magnifying-glass-bold"
                               class="ml-2.5 text-gray-400 text-xl shrink-0"></iconify-icon>
-                <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="@Localizer["blog.search_placeholder"]"
+                <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="@Localizer["blog.search_placeholder"]" aria-label="@Localizer["blog.search_placeholder"]"
                        class="flex-1 border-none outline-none bg-transparent px-3 text-sm min-w-0 text-cyberDark dark:text-white placeholder-gray-400">
                 <button type="submit" class="bg-cyberGreen hover:bg-darkGreen text-white font-bold px-5 rounded-lg whitespace-nowrap h-full transition-colors text-sm py-2.5">@Localizer["blog.search_button"]</button>
             </form>
         </div>
 
-        <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6 md:gap-8">
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5 md:gap-6">
             @{ var blogIndex = 0; }
             @foreach (var blog in Model)
             {
                 <article class="bg-white dark:bg-[#1A2332] rounded-[20px] overflow-hidden border border-black/10 dark:border-white/5 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)]">
-                    <img src="@blog.Image" width="400" height="224" alt="Blog Image" class="w-full h-48 md:h-56 object-cover" loading="@(blogIndex++ < 3 ? "eager" : "lazy")" decoding="async">
-                    <div class="p-5 md:p-6">
-                        <div class="flex gap-4 text-xs text-gray-400 font-semibold mb-4">
+                    <img src="@blog.Image" width="400" height="224" alt="Blog Image" class="w-full h-40 md:h-44 object-cover" loading="@(blogIndex++ < 3 ? "eager" : "lazy")" decoding="async">
+                    <div class="p-4 md:p-5">
+                        <div class="flex gap-4 text-xs text-gray-400 font-semibold mb-3">
                             <span class="flex items-center gap-1"><iconify-icon
                                     icon="ph:calendar-blank-bold"></iconify-icon>@blog.CreatedAt</span>
                             <span class="flex items-center gap-1"><iconify-icon
                                     icon="ph:eye-bold"></iconify-icon> @blog.ReadCount</span>
                         </div>
-                        <h3 class="text-[17px] md:text-[19px] font-bold text-[#0B2036] dark:text-white mb-3 leading-snug">@blog.Title</h3>
+                        <h2 class="text-base md:text-[17px] font-bold text-[#0B2036] dark:text-white mb-2 leading-snug">@blog.Title</h2>
                         @{
                             var cleanText = System.Text.RegularExpressions.Regex.Replace(blog.Description ?? "", "<.*?>", string.Empty);
 
                             var summary = cleanText.Length > 75 ? cleanText.Substring(0, 75) + "..." : cleanText;
                         }
 
-                        <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mb-5 leading-relaxed">@summary</p>
+                        <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mb-4 leading-relaxed">@summary</p>
                         <a asp-controller="Blog" asp-action="DetailsBySlug" asp-route-slug="@blog.RouteKey"
                            class="text-[#0B2036] dark:text-white font-bold flex items-center gap-1.5 text-sm no-underline hover:gap-2 transition-all">
                             @Localizer["blog.read_more"]

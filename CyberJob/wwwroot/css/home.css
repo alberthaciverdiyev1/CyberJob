@@ -6,7 +6,8 @@
 .banner-swiper .swiper-wrapper {
     display: block !important;
     position: relative;
-    height: clamp(220px, 38vw, 420px);
+    /* Reklam ölçüsü 680x335: slaydın hündürlüyü eni ilə eyni nisbətdə, şəkil kəsilməsin */
+    height: calc(min(920px, 90vw) * 335 / 680);
 }
 
 .banner-swiper .swiper-slide {

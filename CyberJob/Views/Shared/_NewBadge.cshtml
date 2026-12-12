@@ -1,0 +1,6 @@
+@model DateTime?
+@* Son 3 gündə əlavə olunan vakansiyaya "Yeni" nişanı *@
+@if (Model.HasValue && (DateTime.UtcNow - Model.Value).TotalDays < 3)
+{
+    <span class="shrink-0 inline-flex items-center rounded-full bg-lightGreen/15 text-darkGreen dark:text-extraLightGreen px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase leading-none tracking-wide">@Localizer["vacancy.new_badge"]</span>
+}
