@@ -11,14 +11,18 @@ input[type="checkbox"], input[type="radio"] { accent-color: #00D4AA; cursor: poi
     opacity: 0.8;
 }
 .filter-section-content {
-    max-height: 800px;
-    overflow: hidden;
-    transition: max-height 0.3s ease, margin-bottom 0.3s ease, opacity 0.2s ease;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.3s ease, opacity 0.2s ease;
     opacity: 1;
 }
+.filter-section-content > * {
+    min-height: 0;
+    overflow: hidden;
+}
 .filter-section-content.collapsed {
-    max-height: 0;
-    margin-bottom: 0;
+    grid-template-rows: 0fr;
     opacity: 0;
 }
 .filter-icon {

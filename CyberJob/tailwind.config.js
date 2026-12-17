@@ -25,6 +25,8 @@ module.exports = {
         promoGreen: '#00FF00',
         darkGreen: '#154E4D',
         lightGreen: '#1A998D',
+        // Ag yazili duymeler: lightGreen uzerinde ag yazi kontrast normasina (4.5:1) catmir
+        buttonGreen: '#00796B',
         darkMode: '#010C0F',
         extraLightGreen: '#00D4AA',
         gold: '#C29D55',

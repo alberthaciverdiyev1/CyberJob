@@ -1,12 +1,26 @@
-:root { --b-title: #0B2036; --b-text: #334155; }
-.dark { --b-title: #ffffff; --b-text: #94A3B8; }
+:root { --b-title: #0B2036; --b-text: #334155; --b-line: #CBD5E1; --b-head: #F1F5F9; }
+.dark { --b-title: #ffffff; --b-text: #CBD5E1; --b-line: #334155; --b-head: #1A2332; }
 
-.article-content { font-size: 16px; line-height: 1.8; color: var(--b-text); }
-.article-content p { margin-bottom: 25px; }
-.article-content h2 { font-size: clamp(18px, 3vw, 22px); font-weight: 800; color: var(--b-title); margin: 40px 0 20px; }
+/* Oxu rahatlığı: iri şrift, geniş sətir arası, abzaslar arasında nəfəs */
+.article-content { font-size: 17px; line-height: 1.8; color: var(--b-text); overflow-wrap: break-word; }
+@media (max-width: 640px) { .article-content { font-size: 16px; } }
+.article-content p { margin-bottom: 1.4em; }
+.article-content h2 { font-size: clamp(20px, 3vw, 24px); font-weight: 800; line-height: 1.35; color: var(--b-title); margin: 2.2em 0 0.7em; }
+.article-content h3 { font-size: clamp(18px, 2.5vw, 20px); font-weight: 700; line-height: 1.4; color: var(--b-title); margin: 1.8em 0 0.6em; }
+.article-content img { max-width: 100%; height: auto; border-radius: 12px; margin: 1.5em 0; }
+.article-content blockquote { margin: 1.6em 0; padding-left: 1em; border-left: 3px solid #009689; color: var(--b-title); font-style: italic; }
 .article-content ul { margin-bottom: 25px; padding-left: 5px; }
 .article-content li { margin-bottom: 12px; list-style: none; position: relative; padding-left: 20px; }
 .article-content li::before { content: "\2022"; position: absolute; left: 0; color: var(--b-title); font-weight: bold; }
+.article-content li p { margin-bottom: 0; }
+.article-content ol { margin-bottom: 25px; padding-left: 22px; list-style: decimal; }
+.article-content ol > li { list-style: inherit; padding-left: 4px; }
+.article-content ol > li::before { content: none; }
+.article-content table { width: 100%; margin-bottom: 25px; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.article-content th, .article-content td { padding: 10px 14px; border: 1px solid var(--b-line); text-align: left; vertical-align: top; }
+.article-content th { background: var(--b-head); color: var(--b-title); font-weight: 700; }
+.article-content th p, .article-content td p { margin-bottom: 0; }
+@media (max-width: 640px) { .article-content table { display: block; overflow-x: auto; font-size: 14px; } }
 .article-content strong { color: var(--b-title); font-weight: 700; }
 .article-content a { color: #009689; text-decoration: underline; text-underline-offset: 3px; }
 .article-content a:hover { text-decoration: none; }

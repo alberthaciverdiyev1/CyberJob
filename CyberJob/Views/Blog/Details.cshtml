@@ -1,27 +1,115 @@
 @using CyberJob.DTOs
 @using static CyberJob.Helpers.HtmlSanitizerHelper
 @model BlogDetailDto
+@inject CyberJob.Services.BlogService BlogService
+@inject CyberJob.Services.LanguageService LanguageService
+@inject CyberJob.Services.VacancyService VacancyService
 @{
     ViewData["Title"] = Model.Title;
     ViewData["Description"] = Model.Description;
     ViewData["CanonicalPath"] = $"/blogs/{Model.RouteKey}";
     ViewData["OgImage"] = Model.Image;
     ViewData["OgType"] = "article";
+
+    // Google üçün BlogPosting və BreadcrumbList
+    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var pageUrl = $"{origin}/blogs/{Model.RouteKey}";
+    var blogPosting = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BlogPosting",
+        ["headline"] = Model.Title,
+        ["url"] = pageUrl,
+        ["mainEntityOfPage"] = pageUrl,
+        ["publisher"] = new Dictionary<string, object>
+        {
+            ["@type"] = "Organization",
+            ["name"] = "CyberJob",
+            ["logo"] = origin + "/images/cyberlogo.png"
+        }
+    };
+    if (!string.IsNullOrEmpty(Model.Image))
+    {
+        blogPosting["image"] = Model.Image.StartsWith("http") ? Model.Image : origin + "/" + Model.Image.TrimStart('/');
+    }
+    var breadcrumbs = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = Localizer["nav.home"], ["item"] = origin + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = Localizer["nav.blogs"], ["item"] = origin + "/blogs" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = Model.Title, ["item"] = pageUrl }
+        }
+    };
+}
+
+<partial name="_JsonLd" model="blogPosting" />
+<partial name="_JsonLd" model="breadcrumbs" />
+@{
+    // Növbəti məqalə: siyahıda (yenidən köhnəyə) bundan sonrakı, sonuncudursa ən yenisi
+    var allBlogs = await BlogService.GetAll(LanguageService.GetCurrentLanguage());
+    var currentIndex = allBlogs.FindIndex(b => b.Id == Model.Id);
+    var nextBlog = allBlogs.Count > 1 ? allBlogs[(currentIndex + 1) % allBlogs.Count] : null;
+    if (nextBlog?.Id == Model.Id) nextBlog = null;
+
+    // Məqalənin sonunda: ən son 3 vakansiya
+    var latestVacancies = await VacancyService.GetListAsync(new VacancyFilterParams { Lang = LanguageService.GetCurrentLanguage(), Take = 3 });
+
+    // Paylaşma keçidləri (vakansiya səhifəsindəki kimi)
+    var shareUrl = Uri.EscapeDataString(pageUrl);
+    var shareText = Uri.EscapeDataString(Model.Title ?? "");
+    var shareLinks = new (string Name, string Icon, string Href)[]
+    {
+        ("LinkedIn", "logos:linkedin-icon", $"https://www.linkedin.com/sharing/share-offsite/?url={shareUrl}"),
+        ("WhatsApp", "logos:whatsapp-icon", $"https://wa.me/?text={shareText}%20{shareUrl}"),
+        ("Telegram", "logos:telegram", $"https://t.me/share/url?url={shareUrl}&text={shareText}"),
+        ("Facebook", "logos:facebook", $"https://www.facebook.com/sharer/sharer.php?u={shareUrl}")
+    };
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/blog-details.css" asp-append-version="true">
 }
 
+<div id="read-progress" class="fixed top-0 left-0 right-0 h-[3px] z-[110] origin-left scale-x-0 bg-extraLightGreen pointer-events-none" aria-hidden="true"></div>
+
 <main class="bg-white dark:bg-black min-h-screen py-10 sm:py-16 lg:py-[60px_0_100px] transition-all duration-300">
-    <div class="max-w-[900px] mx-auto px-5">
+    @* Oxu sütunu dar saxlanılır (təxminən 70 hərf), uzun sətirlər gözü yorur *@
+    <div class="max-w-[760px] mx-auto px-5">
+
+        <a href="/blogs" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#64748B] dark:text-gray-400 hover:text-[#0B2036] dark:hover:text-white transition-colors mb-6">
+            <iconify-icon icon="ph:arrow-left-bold" aria-hidden="true"></iconify-icon>@Localizer["nav.blogs"]
+        </a>
 
         <header class="mb-8">
-            <h1 class="text-[clamp(22px,4vw,32px)] font-extrabold text-[#0B2036] dark:text-white mb-2.5 leading-tight">@Model.Title</h1>
-            <span class="text-sm text-[#64748B] dark:text-[#64748B] font-medium">@Model.CreatedAt</span>
+            <h1 class="text-[clamp(26px,4vw,38px)] font-extrabold text-[#0B2036] dark:text-white mb-3 leading-tight">@Model.Title</h1>
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <p class="text-sm text-[#64748B] dark:text-gray-400">@Model.CreatedAt · <partial name="_ReadTimeText" model="Model.Description" /> · @Localizer.Get("vacancy.detail.views", Model.ReadCount)</p>
+                @* Paylaş: brendlərin öz rəngli loqoları və linki kopyalamaq *@
+                <div class="flex items-center gap-2" role="group" aria-label="@Localizer["vacancy.detail.share"]">
+                    @foreach (var link in shareLinks)
+                    {
+                        <a href="@link.Href" target="_blank" rel="noopener noreferrer" aria-label="@link.Name" title="@link.Name"
+                           class="w-10 h-10 flex items-center justify-center rounded-full text-[20px] bg-[#F1F5F9] dark:bg-white/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_6px_16px_rgba(11,32,54,0.12)] dark:hover:bg-white/20">
+                            <iconify-icon icon="@link.Icon" aria-hidden="true"></iconify-icon>
+                        </a>
+                    }
+                    <button type="button" id="copy-link" aria-label="@Localizer["vacancy.detail.share_copy"]" title="@Localizer["vacancy.detail.share_copy"]"
+                            data-done="@Localizer["vacancy.detail.share_copied"]"
+                            class="w-10 h-10 flex items-center justify-center rounded-full text-[20px] bg-[#F1F5F9] dark:bg-white/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_6px_16px_rgba(11,32,54,0.12)] dark:hover:bg-white/20 cursor-pointer">
+                        <iconify-icon icon="ph:link-bold" class="text-cyberGreen dark:text-extraLightGreen" aria-hidden="true"></iconify-icon>
+                    </button>
+                    <span id="copy-link-status" class="sr-only" role="status"></span>
+                </div>
+            </div>
         </header>
 
-        <img src="@Model.Image" width="900" height="506" alt="IT Professions" class="w-full h-auto max-h-[462px] rounded-2xl mb-9 block object-cover aspect-video" loading="eager" decoding="async">
+        @* Üz şəkli kompüterdə enli-alçaq (21:9) olur ki, səhifə açılanda mətn də görünsün *@
+        <div class="aspect-video sm:aspect-[21/9] rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#1A2332] mb-8">
+            <img src="@Model.Image" width="720" height="309" alt="@Model.Title" class="w-full h-full object-cover" loading="eager" fetchpriority="high" decoding="async">
+        </div>
 
         <div class="article-content">
 
@@ -29,6 +117,53 @@
 
         </div>
 
+        @if (latestVacancies.Count > 0)
+        {
+            @* Bloqu saytın əsas işinə bağlayır: oxuyandan sonra açıq vakansiyalar *@
+            <section class="mt-14 pt-8 border-t border-gray-200 dark:border-white/10" aria-labelledby="latest-vacancies-title">
+                <div class="flex items-baseline justify-between gap-4 mb-2">
+                    <h2 id="latest-vacancies-title" class="text-lg font-extrabold text-[#0B2036] dark:text-white">@Localizer["home.latest.title"]</h2>
+                    <a href="/vacancies" class="shrink-0 inline-flex items-center gap-1 text-sm font-bold text-[#00796B] dark:text-extraLightGreen hover:underline underline-offset-4">
+                        @Localizer["nav.vacancies"]<iconify-icon icon="ph:arrow-right-bold" aria-hidden="true"></iconify-icon>
+                    </a>
+                </div>
+                <ul>
+                    @foreach (var vacancy in latestVacancies)
+                    {
+                        <li class="border-b border-gray-200 dark:border-white/10 last:border-b-0">
+                            <a href="/vacancies/@vacancy.RouteKey" class="group flex items-center gap-4 py-4">
+                                <img src="@vacancy.Company.Logo" width="44" height="44" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 bg-gray-100 dark:bg-[#1A2332]" loading="lazy" decoding="async">
+                                <span class="min-w-0 flex-1">
+                                    <span class="block font-bold text-[15px] text-[#0B2036] dark:text-white truncate group-hover:text-[#00796B] dark:group-hover:text-extraLightGreen transition-colors">@vacancy.Name</span>
+                                    <span class="block text-sm text-[#64748B] dark:text-gray-400 truncate">@vacancy.Company.Name@(string.IsNullOrEmpty(vacancy.CityName) ? "" : " · " + vacancy.CityName)</span>
+                                </span>
+                                <span class="hidden sm:block shrink-0 text-sm font-bold text-[#0B2036] dark:text-white">@vacancy.Salary</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (nextBlog != null)
+        {
+            <aside class="mt-10 pt-8 border-t border-gray-200 dark:border-white/10" aria-labelledby="next-article-title">
+                <h2 id="next-article-title" class="text-sm font-semibold text-[#64748B] dark:text-gray-400 mb-4">@Localizer["blog.next"]</h2>
+                <a href="/blogs/@nextBlog.RouteKey" class="group grid grid-cols-[112px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)] gap-4 sm:gap-6 items-center">
+                    <div class="aspect-video rounded-xl overflow-hidden bg-gray-100 dark:bg-[#1A2332]">
+                        <img src="@nextBlog.Image" width="200" height="113" alt="" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async">
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-xl font-bold text-[#0B2036] dark:text-white leading-snug line-clamp-2 group-hover:text-[#00796B] dark:group-hover:text-extraLightGreen transition-colors">@nextBlog.Title</h3>
+                        <p class="mt-1 text-sm text-[#64748B] dark:text-gray-400"><partial name="_ReadTimeText" model="nextBlog.Description" /></p>
+                    </div>
+                </a>
+            </aside>
+        }
+
     </div>
 </main>
 
+@section Scripts {
+    <script src="~/js/blog.js" asp-append-version="true"></script>
+}

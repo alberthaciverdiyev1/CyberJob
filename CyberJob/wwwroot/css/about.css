@@ -1,0 +1,144 @@
+.metro {
+    position: relative;
+    width: 100%;
+    max-width: 270px;
+    margin: 0 auto;
+    aspect-ratio: 300 / 490;
+}
+.metro-station,
+.metro-line {
+    position: absolute;
+    left: calc(var(--x) / 300 * 100%);
+    top: calc(var(--y) / 490 * 100%);
+    transform: translate(-50%, -50%);
+}
+.metro-line {
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.metro-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-width: 4px;
+    border-radius: 50%;
+    transition: background-color .2s;
+}
+.metro-who .metro-dot {
+    width: 46px;
+    height: 46px;
+}
+.metro-label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 8px);
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 125px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+}
+.metro-companies .metro-label,
+.metro-post .metro-label {
+    left: auto;
+    right: calc(100% + 8px);
+    text-align: right;
+}
+
+.metro-line-candidates { --x: 60; --y: 18; }
+.metro-line-companies { --x: 240; --y: 18; }
+.metro-candidates { --x: 60; --y: 110; }
+.metro-companies { --x: 240; --y: 70; }
+.metro-post { --x: 240; --y: 150; }
+.metro-who { --x: 150; --y: 250; }
+.metro-what { --x: 150; --y: 350; }
+.metro-contact { --x: 150; --y: 450; }
+
+@media (min-width: 768px) {
+    .metro {
+        max-width: 580px;
+        aspect-ratio: 700 / 440;
+    }
+    .metro-station,
+    .metro-line {
+        left: calc(var(--x) / 700 * 100%);
+        top: calc(var(--y) / 440 * 100%);
+    }
+    .metro-line {
+        transform: translateY(-50%);
+        font-size: 13px;
+    }
+    .metro-label,
+    .metro-companies .metro-label,
+    .metro-post .metro-label {
+        top: calc(100% + 8px);
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        max-width: 130px;
+        font-size: 15px;
+        text-align: center;
+    }
+    .metro-what .metro-label {
+        top: auto;
+        bottom: calc(100% + 8px);
+    }
+    .metro-who .metro-label {
+        transform: none;
+        text-align: left;
+    }
+
+    .metro-line-candidates { --x: 56; --y: 46; }
+    .metro-line-companies { --x: 56; --y: 306; }
+    .metro-candidates { --x: 150; --y: 90; }
+    .metro-companies { --x: 70; --y: 350; }
+    .metro-post { --x: 235; --y: 350; }
+    .metro-who { --x: 370; --y: 220; }
+    .metro-what { --x: 500; --y: 220; }
+    .metro-contact { --x: 635; --y: 220; }
+}
+
+@media (min-width: 1024px) {
+    .metro {
+        max-width: none;
+        height: clamp(360px, 100svh - 320px, 520px);
+        aspect-ratio: auto;
+    }
+    /* Blok ekranı doldurur, komanda hissəsi yalnız sürüşdürəndə görünür */
+    .about-intro {
+        min-height: min(100svh - 129px, 820px);
+    }
+    #phone-screen {
+        height: clamp(400px, 100svh - 295px, 540px);
+    }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .metro-label,
+    .metro-companies .metro-label,
+    .metro-post .metro-label {
+        max-width: 100px;
+        font-size: 13px;
+    }
+}
+
+#phone-screen {
+    scrollbar-width: none;
+}
+.phone-notice {
+    animation: phone-notice .35s ease-out both;
+    animation-delay: calc((var(--i) - 1) * .7s);
+}
+@keyframes phone-notice {
+    from { opacity: 0; transform: translateY(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .phone-notice { animation: none; }
+}

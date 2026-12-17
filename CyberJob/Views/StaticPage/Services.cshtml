@@ -52,21 +52,21 @@
     </style>
 }
 
-<main class="max-w-[1440px] mx-auto px-6 md:px-10 pt-2 pb-16">
+<main class="max-w-[1440px] mx-auto px-6 md:px-10 pt-8 pb-16">
 
     <div class="text-center mb-8">
-        <h1 class="text-[36px] font-bold dark:text-white mb-2">@Localizer["services.title"]</h1>
-        <p class="text-gray-400 text-lg">@Localizer["services.subtitle"]</p>
+        <h1 class="text-[28px] sm:text-[32px] font-bold dark:text-white mb-2">@Localizer["services.title"]</h1>
+        <p class="text-gray-600 dark:text-gray-400 text-base">@Localizer["services.subtitle"]</p>
 
-        <div class="mt-8 relative inline-block">
-            <div class="flex items-center bg-white dark:bg-zinc-900 p-1.5 rounded-2xl w-[220px] border border-gray-200 dark:border-zinc-800">
-                <span class="flex-1 py-3 text-md font-bold rounded-xl bg-cyberGreen text-white">@Localizer["services.packages"]</span>
+        <div class="mt-5 relative inline-block">
+            <div class="flex items-center bg-white dark:bg-zinc-900 p-1.5 rounded-xl w-[180px] border border-gray-200 dark:border-zinc-800">
+                <span class="flex-1 py-2 text-sm font-semibold rounded-lg bg-buttonGreen text-white">@Localizer["services.packages"]</span>
             </div>
         </div>
     </div>
 
     <!-- Plans -->
-    <div class="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-6 items-start mb-32">
+    <div class="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-6 items-start mb-16 md:mb-20">
         @{
             int planIndex = 0;
         }
@@ -115,7 +115,7 @@
 
                         <!-- CTA Button -->
                         <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))?text=@Uri.EscapeDataString(Localizer.Get("services.whatsapp_message", subscription.Name))" target="_blank" rel="noopener noreferrer" class="block">
-                            <div class="w-full @(isPopular ? "bg-[#00897b] hover:bg-[#00796b] shadow-[0_4px_12px_rgba(0,137,123,0.2)]" : "bg-black hover:bg-gray-900 dark:bg-black dark:hover:bg-gray-900") text-white font-bold py-4 px-6 rounded-full transition-all text-sm text-center shadow-sm cursor-pointer">
+                            <div class="w-full @(isPopular ? "bg-buttonGreen hover:bg-darkGreen shadow-[0_4px_12px_rgba(0,137,123,0.2)]" : "bg-black hover:bg-gray-900 dark:bg-black dark:hover:bg-gray-900") text-white font-bold py-4 px-6 rounded-full transition-all text-sm text-center shadow-sm cursor-pointer">
                                 @Localizer["services.get"]
                             </div>
                         </a>
@@ -143,41 +143,41 @@
         }
     </div>
 
-    <section class="mb-40">
-        <h2 class="text-center text-[36px] font-bold mb-20 dark:text-white">@Localizer["services.benefits_title"]</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+    <section class="mb-16 md:mb-20">
+        <h2 class="text-center text-2xl sm:text-[28px] font-bold mb-10 dark:text-white">@Localizer["services.benefits_title"]</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
             <div class="flex flex-col items-center text-center">
-                <div class="h-[200px] flex items-end mb-6"><img src="~/images/robot2.webp" width="550" height="640" alt="@Localizer["services.benefit1"]" class="max-h-full" loading="lazy" decoding="async" asp-append-version="true"></div>
-                <h3 class="text-xl font-bold max-w-[240px]">@Localizer["services.benefit1"]</h3>
+                <div class="h-[200px] md:h-[230px] lg:h-[280px] flex items-end mb-5"><img src="~/images/robot2.webp" width="550" height="640" alt="@Localizer["services.benefit1"]" class="w-auto max-h-full" loading="lazy" decoding="async" asp-append-version="true"></div>
+                <h3 class="text-lg font-semibold max-w-[220px]">@Localizer["services.benefit1"]</h3>
             </div>
             <div class="flex flex-col items-center text-center">
-                <div class="h-[200px] flex items-end mb-6"><img src="~/images/robot1.webp" width="640" height="581" alt="@Localizer["services.benefit2"]" class="max-h-full" loading="lazy" decoding="async" asp-append-version="true"></div>
-                <h3 class="text-xl font-bold max-w-[260px]">@Localizer["services.benefit2"]</h3>
+                <div class="h-[200px] md:h-[230px] lg:h-[280px] flex items-end mb-5"><img src="~/images/robot1.webp" width="640" height="581" alt="@Localizer["services.benefit2"]" class="w-auto max-h-full" loading="lazy" decoding="async" asp-append-version="true"></div>
+                <h3 class="text-lg font-semibold max-w-[260px]">@Localizer["services.benefit2"]</h3>
             </div>
             <div class="flex flex-col items-center text-center">
-                <div class="h-[200px] flex items-end mb-6"><img src="~/images/robot3.webp" width="640" height="479" alt="@Localizer["services.benefit3"]" class="max-h-full" loading="lazy" decoding="async" asp-append-version="true"></div>
-                <h3 class="text-xl font-bold max-w-[260px]">@Localizer["services.benefit3"]</h3>
+                <div class="h-[200px] md:h-[230px] lg:h-[280px] flex items-end mb-5"><img src="~/images/robot3.webp" width="640" height="479" alt="@Localizer["services.benefit3"]" class="w-auto max-h-full" loading="lazy" decoding="async" asp-append-version="true"></div>
+                <h3 class="text-lg font-semibold max-w-[260px]">@Localizer["services.benefit3"]</h3>
             </div>
         </div>
     </section>
 
-    <section class="mb-32 max-w-[960px] mx-auto">
-        <div class="text-center mb-14">
-            <h2 class="text-[32px] font-bold dark:text-white mb-2">@Localizer["services.faq_title"]</h2>
-            <p class="text-gray-400">@Localizer["services.faq_subtitle"]</p>
+    <section class="mb-16 md:mb-20 max-w-[960px] mx-auto">
+        <div class="text-center mb-8">
+            <h2 class="text-2xl sm:text-[28px] font-bold dark:text-white mb-2">@Localizer["services.faq_title"]</h2>
+            <p class="text-gray-600 dark:text-gray-400">@Localizer["services.faq_subtitle"]</p>
         </div>
-        <div id="faq-container" class="space-y-4">
+        <div id="faq-container" class="space-y-3">
             @if (Model.Faqs is not null)
             {
                 foreach (FaqDto faq in Model.Faqs)
                 {
-                    <div class="faq-item bg-white dark:bg-zinc-900 border border-[#16B8C2]/60 shadow-[0_0_10px_rgba(22,184,194,0.25)] hover:border-[#16B8C2] hover:shadow-[0_0_20px_rgba(22,184,194,0.6)] dark:border-[#16B8C2]/60 dark:hover:border-[#16B8C2] rounded-2xl overflow-hidden cursor-pointer px-8 transition-all duration-300 mb-4">
-                        <div class="faq-header flex justify-between items-center py-6">
-                            <span class="font-bold text-[17px] dark:text-gray-200">@faq?.Question</span>
+                    <div class="faq-item bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 hover:border-cyberGreen dark:hover:border-cyberGreen rounded-xl overflow-hidden cursor-pointer px-5 sm:px-6 transition-colors">
+                        <div class="faq-header flex justify-between items-center gap-4 py-4">
+                            <span class="font-semibold text-base dark:text-gray-200">@faq?.Question</span>
                             <iconify-icon icon="ph:caret-down-bold" class="faq-icon text-[#009689] text-xl transition-transform duration-300"></iconify-icon>
                         </div>
                         <div class="faq-answer-container transition-all duration-300 ease-in-out" style="max-height: 0; opacity: 0; overflow: hidden;">
-                            <div class="faq-answer text-gray-500 text-[15px] leading-relaxed pb-6">@faq?.Answer</div>
+                            <div class="faq-answer text-gray-600 dark:text-gray-400 text-[15px] leading-relaxed pb-5">@faq?.Answer</div>
                         </div>
                     </div>
                 }
@@ -185,11 +185,11 @@
         </div>
     </section>
 
-    <section class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-[40px] p-12 text-center shadow-xl mb-20">
-        <h3 class="text-[26px] font-bold dark:text-white mb-3">@Localizer["services.help_title"]</h3>
-        <p class="text-gray-400 text-lg mb-10">@Localizer["services.help_subtitle"]</p>
+    <section class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-10 text-center">
+        <h3 class="text-xl sm:text-2xl font-bold dark:text-white mb-2">@Localizer["services.help_title"]</h3>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">@Localizer["services.help_subtitle"]</p>
         <a asp-controller="StaticPage" asp-action="Contact">
-            <button class="bg-cyberGreen hover:bg-darkGreen text-white font-bold py-5 px-16 rounded-3xl text-lg transition-all shadow-lg shadow-emerald-900/20">
+            <button class="bg-[#00796b] hover:bg-darkGreen text-white font-semibold py-3 px-8 rounded-xl transition-colors">
                 @Localizer["services.help_button"]
             </button>
         </a>

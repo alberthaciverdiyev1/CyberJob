@@ -58,7 +58,7 @@
              }
          }
          <div class="relative" id="lang-switcher">
-            <button type="button" id="lang-toggle"
+            <button type="button" id="lang-toggle" aria-label="@Localizer["nav.language"]: @currentLang.ToUpper()" aria-haspopup="true" aria-expanded="false" aria-controls="lang-dropdown"
                     class="flex items-center gap-1 px-3 py-2 rounded-lg border border-white/10 text-white text-sm font-bold uppercase hover:bg-white/5 transition-all">
                <span>@currentLang</span>
                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="lang-arrow" class="transition-transform"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -118,10 +118,12 @@ document.addEventListener('DOMContentLoaded', function() {
          e.stopPropagation();
          var isOpen = !langDropdown.classList.contains('hidden');
          langDropdown.classList.toggle('hidden');
+         langToggle.setAttribute('aria-expanded', String(!isOpen));
          if (langArrow) langArrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
       });
       document.addEventListener('click', function() {
          langDropdown.classList.add('hidden');
+         langToggle.setAttribute('aria-expanded', 'false');
          if (langArrow) langArrow.style.transform = 'rotate(0deg)';
       });
    }

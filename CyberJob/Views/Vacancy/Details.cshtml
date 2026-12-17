@@ -5,12 +5,61 @@
     string vacancyName = Model.Vacancy.Name;
     string vacancyCompany = Model.Vacancy.Company.Name;
     string vacancyDescription = Model.Vacancy.Description;
+    string? contactEmail = Model.Vacancy.Email ?? Model.Vacancy.Company.Email;
+    bool applyByEmail = string.IsNullOrEmpty(Model.Vacancy.ApplicationUrl) && !string.IsNullOrEmpty(contactEmail);
     ViewData["Title"] = string.Join(" — ", new[] { vacancyName, vacancyCompany }.Where(s => !string.IsNullOrWhiteSpace(s)));
     ViewData["Description"] = vacancyDescription;
     // Canonical həmişə slug-lı ünvan olsun; paylaşım şəkli şirkətin loqosu
     ViewData["CanonicalPath"] = $"/vacancies/{Model.Vacancy.RouteKey}";
     ViewData["OgImage"] = Model.Vacancy.Company?.Logo;
+
+    // Google Jobs üçün JobPosting və BreadcrumbList
+    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var pageUrl = $"{origin}/vacancies/{Model.Vacancy.RouteKey}";
+    var hiringOrganization = new Dictionary<string, object>
+    {
+        ["@type"] = "Organization",
+        ["name"] = vacancyCompany ?? ""
+    };
+    if (!string.IsNullOrEmpty(Model.Vacancy.Company.Logo))
+    {
+        hiringOrganization["logo"] = Model.Vacancy.Company.Logo.StartsWith("http") ? Model.Vacancy.Company.Logo : origin + "/" + Model.Vacancy.Company.Logo.TrimStart('/');
+    }
+    var address = new Dictionary<string, object> { ["@type"] = "PostalAddress", ["addressCountry"] = "AZ" };
+    if (!string.IsNullOrWhiteSpace(Model.Vacancy.City))
+    {
+        address["addressLocality"] = Model.Vacancy.City;
+    }
+    var jobPosting = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "JobPosting",
+        ["title"] = vacancyName,
+        ["description"] = SanitizeWithLineBreaks(vacancyDescription) + SanitizeWithLineBreaks(Model.Vacancy.Requirements),
+        ["datePosted"] = Model.Vacancy.CreatedAt.ToString("yyyy-MM-dd"),
+        ["hiringOrganization"] = hiringOrganization,
+        ["jobLocation"] = new Dictionary<string, object> { ["@type"] = "Place", ["address"] = address },
+        ["url"] = pageUrl
+    };
+    if (Model.Vacancy.ExpireDate is DateTime expireDate)
+    {
+        jobPosting["validThrough"] = expireDate.ToString("yyyy-MM-dd");
+    }
+    var breadcrumbs = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new object[]
+        {
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = Localizer["nav.home"], ["item"] = origin + "/" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = Localizer["nav.vacancies"], ["item"] = origin + "/vacancies" },
+            new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = vacancyName, ["item"] = pageUrl }
+        }
+    };
 }
+
+<partial name="_JsonLd" model="jobPosting" />
+<partial name="_JsonLd" model="breadcrumbs" />
 
 @section Styles {
     <link rel="stylesheet" href="~/css/vacancy-details.css" asp-append-version="true">
@@ -93,7 +142,7 @@
                         <a data-share="facebook" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
                             <iconify-icon icon="ph:facebook-logo-fill" class="text-lg text-[#1877F2]"></iconify-icon> Facebook
                         </a>
-                        <button type="button" onclick="copyShareLink()" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors border-t border-gray-100 dark:border-zinc-800">
+                        <button type="button" onclick="copyText(shareUrl, 'share-copy-label')" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-[#0B2036] dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors border-t border-gray-100 dark:border-zinc-800">
                             <iconify-icon icon="ph:link-bold" class="text-lg text-gray-500"></iconify-icon>
                             <span id="share-copy-label" data-default="@Localizer["vacancy.detail.share_copy"]" data-done="@Localizer["vacancy.detail.share_copied"]">@Localizer["vacancy.detail.share_copy"]</span>
                         </button>
@@ -186,7 +235,7 @@
                         {
                             <div class="pt-2">
                                 <a href="@Model.Vacancy.ApplicationUrl" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-3 bg-[#149C8A] hover:bg-[#0f8575] text-white px-5 py-3 rounded-xl text-sm font-medium shadow-sm transition-all w-full justify-center">
+                                   class="inline-flex items-center gap-3 bg-buttonGreen hover:bg-darkGreen text-white px-5 py-3 rounded-xl text-sm font-medium shadow-sm transition-all w-full justify-center">
                                     <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 24 24"
                                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path
@@ -197,12 +246,11 @@
                                 </a>
                             </div>
                         }
-                        else if (!string.IsNullOrEmpty(Model.Vacancy.Email ?? Model.Vacancy.Company.Email))
+                        else if (applyByEmail)
                         {
-                            var contactEmail = Model.Vacancy.Email ?? Model.Vacancy.Company.Email;
                             <div class="pt-2">
-                                <button type="button" id="apply-reveal" onclick="toggleApplyEmail(true)"
-                                        class="inline-flex items-center gap-3 bg-[#149C8A] hover:bg-[#0f8575] text-white px-5 py-3 rounded-xl text-sm font-medium shadow-sm transition-all w-full justify-center">
+                                <button type="button" onclick="toggleApplyModal(true)"
+                                        class="inline-flex items-center gap-3 bg-buttonGreen hover:bg-darkGreen text-white px-5 py-3 rounded-xl text-sm font-medium shadow-sm transition-all w-full justify-center">
                                     <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 24 24"
                                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path
@@ -211,26 +259,6 @@
                                     </svg>
                                     @Localizer["vacancy.detail.apply"]
                                 </button>
-                                <div id="apply-email" class="apply-email hidden items-center bg-[#149C8A] text-white rounded-xl text-sm font-medium shadow-sm w-full overflow-hidden">
-                                    <a href="mailto:@contactEmail"
-                                       class="flex-1 min-w-0 inline-flex items-center gap-3 px-5 py-3 justify-center hover:bg-[#0f8575] transition-all">
-                                        <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 24 24"
-                                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path
-                                                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                            <polyline points="22,6 12,13 2,6"></polyline>
-                                        </svg>
-                                        <span class="truncate">@contactEmail</span>
-                                    </a>
-                                    <button type="button" onclick="toggleApplyEmail(false)" aria-label="@Localizer["vacancy.list.filter_close"]"
-                                            class="apply-close shrink-0 px-4 py-3 hover:bg-[#0f8575] transition-all">
-                                        <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24"
-                                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                                        </svg>
-                                    </button>
-                                </div>
                             </div>
                         }
                     </div>
@@ -341,10 +369,37 @@
             }
 
             <a asp-controller="Vacancy" asp-action="Index"
-               class="sm:hidden col-span-full mt-1 text-center text-white bg-cyberGreen rounded-xl py-2 hover: cursor-pointer block">@Localizer["vacancy.detail.more"]</a>
+               class="sm:hidden col-span-full mt-1 text-center text-white bg-buttonGreen rounded-xl py-2 hover: cursor-pointer block">@Localizer["vacancy.detail.more"]</a>
         </div>
     </section>
 </main>
+
+@if (applyByEmail)
+{
+    <div id="applyModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apply-title" onclick="toggleApplyModal(false)">
+        <div class="w-full max-w-[560px] bg-white dark:bg-[#1a1a1a] rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center gap-4 px-5 sm:px-6 py-4 border-b border-gray-200 dark:border-zinc-800">
+                <h2 id="apply-title" class="text-lg sm:text-xl font-bold text-[#0B2036] dark:text-white">@Localizer["vacancy.apply.title"]</h2>
+                <button type="button" onclick="toggleApplyModal(false)" aria-label="@Localizer["vacancy.list.filter_close"]" class="flex text-2xl text-[#95A1B0] hover:text-[#0B2036] dark:hover:text-white transition-colors">
+                    <iconify-icon icon="material-symbols:close-rounded"></iconify-icon>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6">
+                <p class="px-4 py-4 mb-4 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-center text-base sm:text-lg font-semibold text-[#0B2036] dark:text-white break-all">@contactEmail</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" data-email="@contactEmail" onclick="copyText(this.dataset.email, 'apply-copy-label')" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#149C8A] text-[#0f7a6c] dark:text-extraLightGreen font-semibold text-sm sm:text-base hover:bg-[#149C8A]/10 transition-colors">
+                        <iconify-icon icon="ph:copy-bold" class="text-lg"></iconify-icon>
+                        <span id="apply-copy-label" data-default="@Localizer["vacancy.apply.copy"]" data-done="@Localizer["vacancy.apply.copied"]">@Localizer["vacancy.apply.copy"]</span>
+                    </button>
+                    <a href="mailto:@contactEmail" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-buttonGreen hover:bg-darkGreen text-white font-semibold text-sm sm:text-base transition-colors">
+                        <iconify-icon icon="ph:paper-plane-tilt-fill" class="text-lg"></iconify-icon>
+                        @Localizer["vacancy.apply.by_email"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 <div id="reportModal" class="modal-overlay" onclick="closeModal()">
     <div
@@ -420,11 +475,11 @@
         document.body.style.overflow = 'auto';
     }
 
-    function toggleApplyEmail(show) {
-        document.getElementById('apply-reveal').classList.toggle('hidden', show);
-        var box = document.getElementById('apply-email');
-        box.classList.toggle('hidden', !show);
-        box.classList.toggle('flex', show);
+    function toggleApplyModal(show) {
+        var modal = document.getElementById('applyModal');
+        if (!modal) return;
+        modal.style.display = show ? 'flex' : 'none';
+        document.body.style.overflow = show ? 'hidden' : 'auto';
     }
 
     var shareUrl = window.location.origin + window.location.pathname;
@@ -436,15 +491,15 @@
         document.getElementById('share-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    function copyShareLink() {
-        var label = document.getElementById('share-copy-label');
+    function copyText(text, labelId) {
+        var label = document.getElementById(labelId);
         function done() {
             label.textContent = label.dataset.done;
             setTimeout(function () { label.textContent = label.dataset.default; }, 2000);
         }
         function fallback() {
             var input = document.createElement('input');
-            input.value = shareUrl;
+            input.value = text;
             document.body.appendChild(input);
             input.select();
             document.execCommand('copy');
@@ -452,7 +507,7 @@
             done();
         }
         if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(shareUrl).then(done, fallback);
+            navigator.clipboard.writeText(text).then(done, fallback);
         } else {
             fallback();
         }
@@ -474,7 +529,10 @@
             if (!document.getElementById('share-wrap').contains(e.target)) toggleShare(false);
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') toggleShare(false);
+            if (e.key === 'Escape') {
+                toggleShare(false);
+                toggleApplyModal(false);
+            }
         });
     })();
 </script>

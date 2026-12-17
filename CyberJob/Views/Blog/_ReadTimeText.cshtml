@@ -1,0 +1,11 @@
+@*
+    Təxmini oxu vaxtı (yalnız mətn): söz sayı / dəqiqədə 200 söz, ən azı 1 dəqiqə.
+    Model: məqalənin HTML mətni.
+*@
+@model string?
+@{
+    var plainText = System.Text.RegularExpressions.Regex.Replace(Model ?? "", "<[^>]+>", " ");
+    var wordCount = plainText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+    var minutes = Math.Max(1, (int)Math.Ceiling(wordCount / 200.0));
+}
+@Localizer.Get("blog.read_time", minutes)

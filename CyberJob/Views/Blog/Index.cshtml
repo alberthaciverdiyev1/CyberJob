@@ -3,6 +3,23 @@
 @{
     ViewData["Title"] = Localizer["blog.title"];
     ViewData["Description"] = Localizer["blog.subtitle"];
+
+    // Axtarış yoxdursa ən yeni məqalə vitrinə çıxır, yanında ən çox oxunanlar; qalanları aşağıda kartlarla
+    var isSearch = !string.IsNullOrWhiteSpace(Context.Request.Query["search"]);
+    var featured = !isSearch && Model.Count >= 4 ? Model[0] : null;
+    var mostRead = featured == null
+        ? new List<BlogListDto>()
+        : Model.Where(b => b.Id != featured.Id).OrderByDescending(b => b.ReadCount).Take(5).ToList();
+    var gridBlogs = featured == null ? Model : Model.Skip(1).ToList();
+    // İlk 7 kart görünür, qalanını "Daha çox" 7-7 açır (blog.js). 7 kartdan biri geniş olduğu üçün 4 sütunda iki tam sıra alınır
+    const int pageSize = 7;
+
+    static string Summary(string? html, int max)
+    {
+        var text = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(html ?? "", "<.*?>", " "));
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
+        return text.Length > max ? text[..max].TrimEnd() + "..." : text;
+    }
 }
 
 @section Styles {
@@ -12,51 +29,105 @@
 <main class="bg-white dark:bg-black min-h-screen pt-10 pb-24 transition-all duration-300">
 
     <div class="max-w-[1244px] mx-auto px-5">
-        <div class="w-full max-w-[1244px] min-h-[272px] mx-auto mb-16 rounded-[10px] flex flex-col items-center justify-center px-5 py-8 hero-box">
-            <h1 class="text-[clamp(28px,5vw,40px)] font-extrabold text-[#0B2036] dark:text-white mb-3 text-center">@Localizer["blog.subtitle"]</h1>
-            <p class="text-sm text-[#64748B] dark:text-[#94A3B8] text-center max-w-[800px] mb-6 leading-relaxed">@Localizer["blog.hero.subtitle"]</p>
+        @* Yığcam başlıq: mətn solda, axtarış sağda (mobildə alt-alta) *@
+        <div class="w-full max-w-[1244px] mx-auto mb-10 rounded-[10px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-10 px-5 py-6 lg:px-8 hero-box">
+            <div class="min-w-0">
+                <h1 class="text-[clamp(24px,3vw,30px)] font-extrabold text-[#0B2036] dark:text-white mb-1.5 leading-tight">@Localizer["blog.subtitle"]</h1>
+                <p class="text-sm text-[#64748B] dark:text-[#94A3B8] max-w-[560px] leading-relaxed">@Localizer["blog.hero.subtitle"]</p>
+            </div>
 
-            <form action="/blogs" method="get" class="w-full max-w-[750px] bg-white dark:bg-[#1A2332] min-h-[52px] rounded-xl flex items-center p-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
-                <iconify-icon icon="ph:magnifying-glass-bold"
-                              class="ml-2.5 text-gray-400 text-xl shrink-0"></iconify-icon>
-                <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="@Localizer["blog.search_placeholder"]" aria-label="@Localizer["blog.search_placeholder"]"
-                       class="flex-1 border-none outline-none bg-transparent px-3 text-sm min-w-0 text-cyberDark dark:text-white placeholder-gray-400">
-                <button type="submit" class="bg-cyberGreen hover:bg-darkGreen text-white font-bold px-5 rounded-lg whitespace-nowrap h-full transition-colors text-sm py-2.5">@Localizer["blog.search_button"]</button>
+            <form action="/blogs" method="get" role="search" class="w-full lg:max-w-[440px] lg:shrink-0 bg-white dark:bg-[#1A2332] h-11 rounded-xl flex items-center gap-1 p-1 pl-3 border border-gray-200 dark:border-white/10 shadow-sm transition-shadow focus-within:border-lightGreen focus-within:ring-2 focus-within:ring-lightGreen/20">
+                <iconify-icon icon="ph:magnifying-glass-bold" class="text-gray-400 text-lg shrink-0" aria-hidden="true"></iconify-icon>
+                <input type="search" name="search" value="@Context.Request.Query["search"]" placeholder="@Localizer["blog.search_placeholder"]" aria-label="@Localizer["blog.search_placeholder"]"
+                       class="flex-1 h-full border-none outline-none bg-transparent px-2 text-sm min-w-0 text-cyberDark dark:text-white placeholder-gray-400 [&::-webkit-search-cancel-button]:hidden">
+                @if (isSearch)
+                {
+                    <a href="/blogs" class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition-colors" aria-label="@Localizer["blog.search_clear"]" title="@Localizer["blog.search_clear"]">
+                        <iconify-icon icon="ph:x-bold" aria-hidden="true"></iconify-icon>
+                    </a>
+                }
+                <button type="submit" class="h-full bg-buttonGreen hover:bg-darkGreen text-white font-bold px-5 rounded-lg whitespace-nowrap transition-colors text-sm">@Localizer["blog.search_button"]</button>
             </form>
         </div>
 
-        <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5 md:gap-6">
-            @{ var blogIndex = 0; }
-            @foreach (var blog in Model)
-            {
-                <article class="bg-white dark:bg-[#1A2332] rounded-[20px] overflow-hidden border border-black/10 dark:border-white/5 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)]">
-                    <img src="@blog.Image" width="400" height="224" alt="Blog Image" class="w-full h-40 md:h-44 object-cover" loading="@(blogIndex++ < 3 ? "eager" : "lazy")" decoding="async">
-                    <div class="p-4 md:p-5">
-                        <div class="flex gap-4 text-xs text-gray-400 font-semibold mb-3">
-                            <span class="flex items-center gap-1"><iconify-icon
-                                    icon="ph:calendar-blank-bold"></iconify-icon>@blog.CreatedAt</span>
-                            <span class="flex items-center gap-1"><iconify-icon
-                                    icon="ph:eye-bold"></iconify-icon> @blog.ReadCount</span>
-                        </div>
-                        <h2 class="text-base md:text-[17px] font-bold text-[#0B2036] dark:text-white mb-2 leading-snug">@blog.Title</h2>
-                        @{
-                            var cleanText = System.Text.RegularExpressions.Regex.Replace(blog.Description ?? "", "<.*?>", string.Empty);
-
-                            var summary = cleanText.Length > 75 ? cleanText.Substring(0, 75) + "..." : cleanText;
-                        }
-
-                        <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mb-4 leading-relaxed">@summary</p>
-                        <a asp-controller="Blog" asp-action="DetailsBySlug" asp-route-slug="@blog.RouteKey"
-                           class="text-[#0B2036] dark:text-white font-bold flex items-center gap-1.5 text-sm no-underline hover:gap-2 transition-all">
-                            @Localizer["blog.read_more"]
-                            <iconify-icon icon="ph:arrow-right-bold"></iconify-icon>
-                        </a>
+        @if (featured != null)
+        {
+            <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8 lg:gap-10 mb-16">
+                @* Vitrin: ən yeni məqalə; bütün blok klikləndikdə açılır *@
+                <article class="relative group grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-7 items-center">
+                    <div class="aspect-video rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#1A2332]">
+                        <img src="@featured.Image" width="640" height="360" alt="" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="eager" fetchpriority="high" decoding="async">
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2.5">@featured.CreatedAt · <partial name="_ReadTimeText" model="featured.Description" /></p>
+                        <h2 class="text-2xl md:text-[28px] font-extrabold text-[#0B2036] dark:text-white leading-tight mb-3 group-hover:text-[#00796B] dark:group-hover:text-extraLightGreen transition-colors">
+                            <a href="/blogs/@featured.RouteKey" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-lightGreen/60 focus-visible:after:rounded-2xl">@featured.Title</a>
+                        </h2>
+                        <p class="text-[15px] text-[#64748B] dark:text-[#94A3B8] leading-relaxed line-clamp-3">@Summary(featured.Description, 220)</p>
                     </div>
                 </article>
-            }
-        </div>
 
-        <button class="block mx-auto mt-16 px-12 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-[#1A2332] text-gray-600 dark:text-white font-bold cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">@Localizer["blog.load_more"]</button>
+                @* Ən çox oxunanlar: baxış sayına görə ilk 5 *@
+                <aside class="lg:border-l border-gray-200 dark:border-white/10 lg:pl-10" aria-labelledby="blog-most-read">
+                    <h2 id="blog-most-read" class="text-sm font-bold text-[#0B2036] dark:text-white pb-3 border-b border-gray-200 dark:border-white/10">@Localizer["blog.most_read"]</h2>
+                    <ol>
+                        @for (var i = 0; i < mostRead.Count; i++)
+                        {
+                            var item = mostRead[i];
+                            <li class="@(i < mostRead.Count - 1 ? "border-b border-gray-200 dark:border-white/10" : "")">
+                                <a href="/blogs/@item.RouteKey" class="group flex items-baseline gap-3 py-3">
+                                    <span class="text-sm font-bold text-gray-400 dark:text-gray-500 tabular-nums w-4 shrink-0" aria-hidden="true">@(i + 1)</span>
+                                    <span class="min-w-0">
+                                        <span class="block font-bold text-[15px] leading-snug line-clamp-2 text-[#0B2036] dark:text-white group-hover:text-[#00796B] dark:group-hover:text-extraLightGreen transition-colors">@item.Title</span>
+                                        <span class="block mt-1 text-xs text-gray-500 dark:text-gray-400">@Localizer.Get("vacancy.detail.views", item.ReadCount)</span>
+                                    </span>
+                                </a>
+                            </li>
+                        }
+                    </ol>
+                </aside>
+            </section>
+        }
+
+        <section aria-labelledby="blog-list-title">
+            <h2 id="blog-list-title" class="text-xl sm:text-2xl font-extrabold text-[#0B2036] dark:text-white pb-4 mb-8 border-b border-gray-200 dark:border-white/10">@(isSearch ? Localizer["blog.search_results"] : Localizer["blog.all"])</h2>
+
+            @if (gridBlogs.Count == 0)
+            {
+                <p class="text-center text-[#64748B] dark:text-[#94A3B8] py-16">@Localizer["blog.no_results"]</p>
+            }
+
+            <div id="blog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 grid-flow-row-dense gap-x-6 gap-y-10">
+                @for (var i = 0; i < gridBlogs.Count; i++)
+                {
+                    var blog = gridBlogs[i];
+                    // Hər 7 məqalədən biri iki sütun enində, şəkil solda olur ki, siyahı eyni kartlardan ibarət görünməsin
+                    var isWide = i % 7 == 4;
+                    var blogLoading = featured == null && i < 3 ? "eager" : "lazy";
+                    <article hidden="@(i >= pageSize)" class="relative group @(isWide ? "sm:col-span-2 sm:grid sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] sm:gap-6 sm:items-center [&[hidden]]:hidden" : "")">
+                        <div class="rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#1A2332] @(isWide ? "aspect-video sm:aspect-[16/11] mb-4 sm:mb-0" : "aspect-video mb-4")">
+                            <img src="@blog.Image" width="400" height="225" alt="" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="@blogLoading" decoding="async">
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">@blog.CreatedAt · <partial name="_ReadTimeText" model="blog.Description" /></p>
+                            <h3 class="@(isWide ? "text-xl md:text-2xl" : "text-[17px]") font-bold text-[#0B2036] dark:text-white leading-snug mb-2 @(isWide ? "line-clamp-3" : "line-clamp-2") group-hover:text-[#00796B] dark:group-hover:text-extraLightGreen transition-colors">
+                                <a href="/blogs/@blog.RouteKey" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-lightGreen/60 focus-visible:after:rounded-2xl">@blog.Title</a>
+                            </h3>
+                            <p class="text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed @(isWide ? "line-clamp-3" : "line-clamp-2")">@Summary(blog.Description, isWide ? 200 : 120)</p>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            @if (gridBlogs.Count > pageSize)
+            {
+                <button type="button" id="blog-more" data-step="@pageSize" aria-controls="blog-grid"
+                        class="block mx-auto mt-14 px-8 py-2.5 border border-gray-300 dark:border-white/20 rounded-full text-sm text-[#0B2036] dark:text-white font-bold cursor-pointer hover:border-[#0B2036] dark:hover:border-white transition-colors">@Localizer["blog.load_more"]</button>
+            }
+        </section>
     </div>
 </main>
 
+@section Scripts {
+    <script src="~/js/blog.js" asp-append-version="true"></script>
+}
