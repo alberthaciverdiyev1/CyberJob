@@ -1,0 +1,6 @@
+@*
+    Google üçün strukturlaşdırılmış məlumat (schema.org JSON-LD).
+    Model istənilən obyekt ola bilər. Serializer "<" və ">" simvollarını kodlaşdırır, ona görə mətn script teqini qıra bilmir.
+*@
+@model object
+<!script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model))</!script>

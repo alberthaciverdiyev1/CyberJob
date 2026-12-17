@@ -1,48 +1,58 @@
 function initSlider() {
     const swiperEl = document.querySelector('.banner-swiper');
-    const slides = swiperEl.querySelectorAll('.swiper-slide');
-    if (slides.length === 0) return;
+    if (!swiperEl) return;
+    const slides = [...swiperEl.querySelectorAll('.swiper-slide')];
+    const total = slides.length;
+    if (total === 0) return;
 
     let current = 0;
-    const total = slides.length;
+    let timer = null;
 
-    function applyClasses(activeIndex) {
-        slides.forEach(s => s.classList.remove('slide-main', 'slide-left', 'slide-right'));
-
+    function show(index) {
+        current = (index + total) % total;
         slides.forEach((slide, i) => {
-            let diff = (i - activeIndex + total) % total;
+            let diff = (i - current + total) % total;
             if (diff > total / 2) diff -= total;
-
-            if (diff === 0) slide.classList.add('slide-main');
-            else if (diff === -1 || diff === total - 1) slide.classList.add('slide-left');
-            else if (diff === 1 || diff === -(total - 1)) slide.classList.add('slide-right');
-        });
-
-        // Update pagination dot
-        const dots = paginationEl?.querySelectorAll('.swiper-pagination-bullet');
-        if (dots) dots.forEach((d, i) => d.classList.toggle('swiper-pagination-bullet-active', i === activeIndex));
-    }
-
-    // Pagination dots
-    const paginationEl = swiperEl.querySelector('.swiper-pagination');
-    if (paginationEl) {
-        slides.forEach((_, i) => {
-            const dot = document.createElement('span');
-            dot.className = 'swiper-pagination-bullet' + (i === 0 ? ' swiper-pagination-bullet-active' : '');
-            dot.addEventListener('click', () => {
-                current = i;
-                applyClasses(i);
-            });
-            paginationEl.appendChild(dot);
+            slide.classList.toggle('slide-main', diff === 0);
+            slide.classList.toggle('slide-left', diff === -1 || (total === 2 && diff === 1));
+            slide.classList.toggle('slide-right', total > 2 && diff === 1);
         });
     }
 
-    applyClasses(0);
+    // Avtomatik keçid: istifadəçi reklam seçəndə yenidən sayılır, üstünə gələndə dayanır
+    function stop() { clearInterval(timer); timer = null; }
+    function start() {
+        stop();
+        if (total > 1) timer = setInterval(() => show(current + 1), 3000);
+    }
+    function go(index) { show(index); start(); }
 
-    setInterval(() => {
-        current = (current + 1) % total;
-        applyClasses(current);
-    }, 3000);
+    // Kənardakı reklama basanda link açılmır, o reklam önə gəlir; öndəkinə basanda link açılır
+    slides.forEach((slide, i) => {
+        slide.addEventListener('click', e => {
+            if (i === current) return;
+            e.preventDefault();
+            go(i);
+        });
+    });
+
+    // Mobil: barmaqla sürüşdürmək
+    let touchX = null;
+    swiperEl.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+    swiperEl.addEventListener('touchend', e => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    swiperEl.addEventListener('mouseenter', stop);
+    swiperEl.addEventListener('mouseleave', start);
+    swiperEl.addEventListener('focusin', stop);
+    swiperEl.addEventListener('focusout', e => { if (!swiperEl.contains(e.relatedTarget)) start(); });
+
+    show(0);
+    start();
 }
 
 function switchStats(tab) {
@@ -60,12 +70,10 @@ function switchStats(tab) {
         document.getElementById('stat-daily').textContent = data.visitorDaily;
         document.getElementById('stat-weekly').textContent = data.visitorWeekly;
         document.getElementById('stat-monthly').textContent = data.visitorMonthly;
-        document.getElementById('stat-total').textContent = data.visitorTotal;
     } else {
         document.getElementById('stat-daily').textContent = data.vacancyDaily;
         document.getElementById('stat-weekly').textContent = data.vacancyWeekly;
         document.getElementById('stat-monthly').textContent = data.vacancyMonthly;
-        document.getElementById('stat-total').textContent = data.vacancyTotal;
     }
 }
 

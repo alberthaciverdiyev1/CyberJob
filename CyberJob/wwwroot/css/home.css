@@ -53,23 +53,15 @@
     filter: brightness(0.8) blur(1px);
 }
 
-.banner-swiper .swiper-pagination {
-    position: relative;
-    margin-top: 16px;
-    bottom: auto !important;
+/* Kənardakı reklam: basanda önə gəlir */
+.banner-swiper .swiper-slide:not(.slide-main) {
+    cursor: pointer;
 }
 
-.banner-swiper .swiper-pagination-bullet {
-    width: 10px;
-    height: 10px;
-    background: #00D4AA;
-    opacity: 0.4;
-}
-
-.banner-swiper .swiper-pagination-bullet-active {
-    opacity: 1;
-    width: 28px;
-    border-radius: 5px;
+.banner-swiper .swiper-slide.slide-left:hover,
+.banner-swiper .swiper-slide.slide-right:hover {
+    opacity: 0.9;
+    filter: brightness(0.95) blur(0);
 }
 
 /* Premium card gradient border */
