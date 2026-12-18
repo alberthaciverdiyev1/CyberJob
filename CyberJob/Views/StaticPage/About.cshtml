@@ -1,97 +1,70 @@
 @* This view uses ViewBag.AboutUs - no model needed *@
 @{
     string? aboutUs = ViewBag.AboutUs as string;
-    string aboutText = string.IsNullOrWhiteSpace(aboutUs) ? Localizer["about.story_p1"] : aboutUs;
     ViewData["Title"] = Localizer["nav.about"];
-    ViewData["Description"] = aboutText;
-
-    // Hər stansiya: açar, sual sayı, keçid, keçidin mətni
-    var stations = new (string Key, int Count, string Url, string Link)[]
-    {
-        ("candidates", 3, "/vacancies", "nav.vacancies"),
-        ("companies", 2, "/companies", "nav.companies"),
-        ("post", 2, "/services", "nav.services"),
-        ("who", 3, "/vacancies", "nav.vacancies"),
-        ("what", 3, "/vacancies", "nav.vacancies"),
-        ("contact", 2, "/contact", "nav.contact"),
-    };
+    ViewData["Description"] = string.IsNullOrWhiteSpace(aboutUs) ? Localizer["about.story_p1"] : aboutUs;
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true">
-}
+<div class="px-4 sm:px-8 lg:px-28 mx-auto py-8 sm:py-16">
 
-<div class="px-4 sm:px-8 lg:px-28 mx-auto pt-6 sm:pt-8 pb-8 sm:pb-16">
-
-  <section class="about-intro mb-12 lg:mb-8">
-    <div class="text-center mb-5">
-      <h1 class="text-3xl sm:text-4xl font-bold mb-2 dark:text-white">@Localizer["nav.about"]</h1>
-      <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300">@Localizer["about.metro.subtitle"]</p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-[1fr_260px] items-center gap-6 lg:gap-8 bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-3xl shadow-sm p-5 lg:p-4 lg:pl-6">
-
-      <div class="metro">
-        <svg class="hidden md:block w-full h-full" viewBox="0 0 700 440" preserveAspectRatio="none" fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <path vector-effect="non-scaling-stroke" d="M60 90H240L370 216H635" stroke="#009689"/>
-          <path vector-effect="non-scaling-stroke" d="M60 350H240L370 224H635" stroke="#2D9CDB"/>
-        </svg>
-        <svg class="md:hidden w-full h-full" viewBox="0 0 300 490" fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <path d="M60 40V150L146.5 250V450" stroke="#009689"/>
-          <path d="M240 40V165L153.5 250V450" stroke="#2D9CDB"/>
-        </svg>
-
-        <span class="metro-line metro-line-candidates bg-[#00796B]">@Localizer["about.metro.line_candidates"]</span>
-        <span class="metro-line metro-line-companies bg-[#1F7BB0]">@Localizer["about.metro.line_companies"]</span>
-
-        @foreach (var station in stations)
+  <section class="flex flex-col lg:flex-row items-center gap-8 sm:gap-16 mb-16 sm:mb-32">
+    <div class="flex-1 px-2 sm:px-0">
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-8 dark:text-white">@Localizer["about.title"]</h1>
+      <div class="space-y-4 sm:space-y-6 text-gray-600 dark:text-gray-300 leading-relaxed text-base sm:text-lg">
+        @if (!string.IsNullOrWhiteSpace(ViewBag.AboutUs))
         {
-          <button type="button" data-station="@station.Key" aria-pressed="@(station.Key == "who" ? "true" : "false")" aria-controls="phone-screen"
-                  class="metro-station metro-@station.Key group">
-            <span class="metro-dot border-cyberMain dark:border-white bg-white dark:bg-zinc-900 group-hover:bg-extraLightGreen group-aria-pressed:bg-extraLightGreen">
-              @if (station.Key == "who")
-              {
-                <img src="~/images/cyberlogo.png" width="32" height="32" alt="" class="w-8 h-8 rounded-full object-cover object-left bg-white" asp-append-version="true">
-              }
-            </span>
-            <span class="metro-label text-cyberMain dark:text-white group-aria-pressed:text-[#00796B] dark:group-aria-pressed:text-extraLightGreen">@Localizer[$"about.metro.{station.Key}.title"]</span>
-          </button>
+            @foreach (var paragraph in ViewBag.AboutUs.ToString().Split("\n", StringSplitOptions.RemoveEmptyEntries))
+            {
+                <p>@paragraph</p>
+            }
+        }
+        else
+        {
+            <p>@Localizer["about.story_p1"]</p>
+            <p>@Localizer["about.story_p2"]</p>
         }
       </div>
+    </div>
+    <div class="flex-1 flex justify-center">
+      <img src="~/images/cyberjoblogo.webp" width="800" height="677" alt="CyberJob Logo" class="max-w-[300px] sm:max-w-[400px] w-full h-auto" loading="eager" decoding="async" fetchpriority="high" asp-append-version="true">
+    </div>
+  </section>
 
-      <div id="phone" class="w-full max-w-[260px] mx-auto rounded-[36px] border-[6px] border-[#1B1F23] dark:border-zinc-700 bg-cyberMain overflow-hidden">
-        <div id="phone-screen" aria-live="polite" class="h-[430px] overflow-y-auto px-2 pt-4 pb-3">
-          <div class="text-center text-white mb-2.5">
-            <p id="phone-time" class="text-2xl font-semibold leading-none">@DateTime.Now.ToString("HH:mm")</p>
-            <p class="text-[11px] mt-1 opacity-80">@DateTime.Now.ToString("dd.MM.yyyy")</p>
+  <section class="mb-12 sm:mb-16">
+    <div
+      class="bg-white dark:bg-zinc-900 rounded-3xl p-8 sm:p-12 md:p-16 shadow-sm border border-gray-100 dark:border-zinc-800 flex flex-col justify-center">
+      <h2 class="text-2xl sm:text-3xl font-bold mb-8 sm:mb-16 text-left dark:text-white">@Localizer["about.mission_title"]</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-12 items-start w-full">
+        <div class="flex flex-col items-center text-center">
+          <div class="h-32 sm:h-40 flex items-center justify-center mb-6 sm:mb-8">
+            <img src="~/images/about1.webp" width="600" height="400" alt="" class="max-h-full w-auto max-w-[120px] sm:max-w-none" loading="lazy" decoding="async" asp-append-version="true">
           </div>
-          @foreach (var station in stations)
-          {
-            <div data-notices="@station.Key" class="space-y-1.5" hidden="@(station.Key != "who")">
-              @for (var i = 1; i <= station.Count; i++)
-              {
-                <div class="phone-notice rounded-xl bg-white text-cyberMain px-2.5 py-2" style="--i: @i">
-                  <div class="flex items-start gap-1.5 text-xs leading-snug">
-                    <img src="~/images/cyberlogo.png" width="14" height="14" alt="" class="w-3.5 h-3.5 mt-px object-cover object-left" asp-append-version="true">
-                    <p class="flex-1 font-bold">@Localizer[$"about.metro.{station.Key}.q{i}"]</p>
-                    <span class="text-[10px] text-[#5B6B7B]">@Localizer["about.metro.now"]</span>
-                  </div>
-                  <p class="text-xs leading-snug mt-0.5 whitespace-pre-line">@(station.Key == "who" && i == 2 ? aboutText : Localizer[$"about.metro.{station.Key}.a{i}"])</p>
-                </div>
-              }
-              <a href="@station.Url" class="phone-notice block rounded-xl bg-[#13847A] hover:bg-darkGreen text-white text-center text-xs font-semibold py-2.5 transition-colors" style="--i: @(station.Count + 1)">@Localizer[station.Link]</a>
-            </div>
-          }
+          <p class="font-bold text-lg sm:text-xl leading-tight">@Localizer["about.mission1"]</p>
+        </div>
+        <div class="flex flex-col items-center text-center">
+          <div class="h-32 sm:h-40 flex items-center justify-center mb-6 sm:mb-8"><img src="~/images/about2.webp" width="600" height="400" loading="lazy" decoding="async" alt=""
+                                                                       class="max-h-full w-auto max-w-[120px] sm:max-w-none"></div>
+          <p class="font-bold text-lg sm:text-xl leading-tight">@Localizer["about.mission2"]</p>
+        </div>
+        <div class="flex flex-col items-center text-center">
+          <div class="h-32 sm:h-40 flex items-center justify-center mb-6 sm:mb-8"><img src="~/images/about3.webp" width="600" height="400" loading="lazy" decoding="async" alt=""
+                                                                       class="max-h-full w-auto max-w-[120px] sm:max-w-none"></div>
+          <p class="font-bold text-lg sm:text-xl leading-tight">@Localizer["about.mission3"]</p>
+        </div>
+        <div class="flex flex-col items-center text-center">
+          <div class="h-32 sm:h-40 flex items-center justify-center mb-6 sm:mb-8"><img src="~/images/about4.webp" width="600" height="400" loading="lazy" decoding="async" alt=""
+                                                                       class="max-h-full w-auto max-w-[120px] sm:max-w-none"></div>
+          <p class="font-bold text-lg sm:text-xl leading-tight">@Localizer["about.mission4"]</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section class="mb-16 sm:mb-32">
     <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-10 sm:mb-16 dark:text-white">
       <span class="border-b-4 border-gray-400 pb-2">@Localizer["about.team_title"]</span>
     </h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-8 px-0 sm:px-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-8 px-0 sm:px-4">
 
       <div class="bg-[#2D4A53] shadow-sm group rounded-3xl overflow-hidden flex flex-col h-full transition-transform duration-300">
         <div class="relative bg-white aspect-square overflow-hidden rounded rounded-b-3xl">
@@ -188,7 +161,3 @@
 
 </div>
 <partial name="../Sections/_Subscribe"/>
-
-@section Scripts {
-    <script src="~/js/about.js" asp-append-version="true"></script>
-}
