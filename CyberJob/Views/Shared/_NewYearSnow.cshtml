@@ -1,0 +1,170 @@
+@*
+    Yeni il bəzəyi: vakansiya kartlarında qar yağır və kartın altında yığılır.
+    Effekt bütünlüklə bu fayldadır, kartların öz koduna toxunulmayıb.
+
+    Bayramdan sonra ləğv etmək üçün _Layout.cshtml-dəki _NewYearSnow sətrini və bu faylı silmək kifayətdir.
+    Yeni il loqosu ayrıdır: _Header.cshtml və _Footer.cshtml-də qeyd var.
+*@
+<style>
+    .snow-card { position: relative; z-index: 0; }
+    .snow-card > canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+
+    /* Telefonda "Ən son vakansiyalar" kartının altında boşluq yoxdur, qara yer açılır */
+    @@media (max-width: 639px) {
+        #latest-jobs-container > .snow-card { padding-bottom: 12px; }
+    }
+</style>
+<script>
+    (() => {
+        // Qar yağan kartlar
+        const CARDS = [
+            '.premium-card-border > div',           // ana səhifə, premium
+            'a.rounded-2xl[href^="/vacancies/"]',   // ana səhifə, son vakansiyalar və oxşar elanlar
+            'a.rounded-3xl[href^="/vacancies/"]',   // vakansiyalar siyahısı
+            '#vacancy-list > .rounded-3xl'          // şirkət səhifəsi
+        ].join();
+        const CONTENT = 'img, span, p, a';
+        const STEP = 5;         // yığının nöqtələri arasındakı məsafə, px
+        const MAX_HEIGHT = 16;  // yığının ən hündür yeri, px
+        const GROW_TIME = 14;   // yığının dolma müddəti, saniyə
+
+        // Cihazda animasiya söndürülübsə qar yağmır, yalnız yığılmış görünür
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const frameTime = still ? 500 : 32;
+
+        const snows = new WeakMap();
+        const visible = new Set();
+        let lastFrame = 0;
+        let looping = false;
+
+        const random = (min, max) => min + Math.random() * (max - min);
+
+        function newFlake(snow, y) {
+            const star = Math.random() < 0.35;
+            const size = star ? random(2.6, 3.8) : random(0.7, 1.6);
+            return { star, size, y, x: random(0, snow.width), speed: 14 + size * 6, sway: random(0, 6) };
+        }
+
+        function resize(snow, box) {
+            const { canvas, ctx } = snow;
+            const ratio = Math.min(devicePixelRatio, 2);
+            canvas.width = box.width * ratio;
+            canvas.height = box.height * ratio;
+            ctx.scale(ratio, ratio);
+            snow.width = box.width;
+            snow.height = box.height;
+            snow.shade = ctx.createLinearGradient(0, box.height - MAX_HEIGHT * 0.7, 0, box.height);
+            snow.shade.addColorStop(0, '#fff');
+            snow.shade.addColorStop(1, '#BAD5E9');
+            const count = still ? 0 : Math.round(box.width * box.height / 2800);
+            snow.flakes = Array.from({ length: count }, () => newFlake(snow, random(-box.height, 0)));
+        }
+
+        // Yazının altında yığın alçalır ki, tarix və maaş örtülməsin
+        function measure(snow) {
+            const box = snow.canvas.getBoundingClientRect();
+            if (box.width !== snow.width || box.height !== snow.height) resize(snow, box);
+
+            const room = Array(Math.ceil(box.width / STEP) + 1).fill(MAX_HEIGHT);
+            snow.card.querySelectorAll(CONTENT).forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (!r.width) return;
+                const free = Math.max(0, box.bottom - r.bottom - 2);
+                const from = Math.max(0, Math.floor((r.left - box.left) / STEP) - 1);
+                const to = Math.min(room.length - 1, Math.ceil((r.right - box.left) / STEP) + 1);
+                for (let i = from; i <= to; i++) room[i] = Math.min(room[i], free);
+            });
+            for (let i = 1; i < room.length; i++) room[i] = Math.min(room[i], room[i - 1] + 0.8);
+            for (let i = room.length - 2; i >= 0; i--) room[i] = Math.min(room[i], room[i + 1] + 0.8);
+
+            // Üstü düz yox, topa-topa
+            snow.pile = room.map((height, i) => height * (0.5 + 0.5 * Math.max(
+                Math.abs(Math.sin(i * 0.15 + snow.seed)),
+                Math.abs(Math.sin(i * 0.27 + snow.seed * 2)) * 0.8)));
+        }
+
+        function draw(snow, seconds) {
+            const { ctx, width, height, pile, flakes } = snow;
+            const dark = document.documentElement.classList.contains('dark');
+            snow.level = still ? 1 : Math.min(1, snow.level + seconds / GROW_TIME);
+            const grown = snow.level * (2 - snow.level);
+            ctx.clearRect(0, 0, width, height);
+
+            // Açıq kartda ağ itməsin deyə dənələr və yığının kənarı mavidir
+            ctx.fillStyle = ctx.strokeStyle = dark ? '#fff' : '#6FA8D3';
+            const dots = new Path2D();
+            const stars = new Path2D();
+            flakes.forEach((flake, i) => {
+                flake.y += flake.speed * seconds;
+                flake.sway += seconds;
+                const x = flake.x + Math.sin(flake.sway) * 5;
+                if (flake.star) {
+                    for (let arm = 0; arm < 3; arm++) {
+                        const angle = flake.sway / 2 + arm * Math.PI / 3;
+                        const dx = Math.cos(angle) * flake.size;
+                        const dy = Math.sin(angle) * flake.size;
+                        stars.moveTo(x - dx, flake.y - dy);
+                        stars.lineTo(x + dx, flake.y + dy);
+                    }
+                } else {
+                    dots.moveTo(x + flake.size, flake.y);
+                    dots.arc(x, flake.y, flake.size, 0, 7);
+                }
+                if (flake.y > height - (pile[Math.round(x / STEP)] || 0) * grown) flakes[i] = newFlake(snow, -4);
+            });
+
+            ctx.globalAlpha = 0.7;
+            ctx.fill(dots);
+            ctx.stroke(stars);
+
+            ctx.beginPath();
+            pile.forEach((h, i) => ctx.lineTo(i * STEP, height - h * grown));
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.fillStyle = snow.shade;
+            ctx.fill();
+        }
+
+        function loop(now) {
+            looping = visible.size > 0;
+            if (!looping) return;
+            requestAnimationFrame(loop);
+            if (now - lastFrame < frameTime) return;
+            const seconds = Math.min((now - lastFrame) / 1000, 0.1);
+            lastFrame = now;
+            visible.forEach(snow => draw(snow, seconds));
+        }
+
+        // Yalnız ekranda görünən kartlar çəkilir
+        const seen = new IntersectionObserver(entries => {
+            entries.forEach(({ target, isIntersecting }) => {
+                const snow = snows.get(target);
+                isIntersecting ? visible.add(snow) : visible.delete(snow);
+            });
+            if (!looping) loop(performance.now());
+        });
+        // Kartın eni və ya içindəki yazı dəyişəndə (ikonlar gec yüklənir) yığın yenidən ölçülür
+        const resized = new ResizeObserver(entries => {
+            new Set(entries.map(entry => snows.get(entry.target.closest('.snow-card')))).forEach(measure);
+        });
+
+        function addSnow() {
+            document.querySelectorAll(CARDS).forEach(card => {
+                if (snows.has(card)) return;
+                const canvas = document.createElement('canvas');
+                canvas.setAttribute('aria-hidden', 'true');
+                snows.set(card, { card, canvas, ctx: canvas.getContext('2d'), seed: random(0, 6), level: 0 });
+                [canvas, ...card.querySelectorAll(CONTENT)].forEach(el => resized.observe(el));
+                card.classList.add('snow-card');
+                card.append(canvas);
+                seen.observe(card);
+            });
+        }
+
+        addSnow();
+        // Siyahı filtr və ya səhifələmə ilə yenilənəndə yeni kartlara da yağsın
+        document.addEventListener('htmx:afterSwap', addSnow);
+    })();
+</script>
