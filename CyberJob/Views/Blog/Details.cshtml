@@ -75,14 +75,15 @@
 
 <div id="read-progress" class="fixed top-0 left-0 right-0 h-[3px] z-[110] origin-left scale-x-0 bg-extraLightGreen pointer-events-none" aria-hidden="true"></div>
 
-<main class="bg-white dark:bg-black min-h-screen py-10 sm:py-16 lg:py-[60px_0_100px] transition-all duration-300">
+<main class="min-h-screen py-10 sm:py-16 lg:py-[60px_0_100px] transition-all duration-300">
     @* Oxu sütunu dar saxlanılır (təxminən 70 hərf), uzun sətirlər gözü yorur *@
-    <div class="max-w-[760px] mx-auto px-5">
+    <div class="max-w-[832px] mx-auto px-4">
 
         <a href="/blogs" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#64748B] dark:text-gray-400 hover:text-[#0B2036] dark:hover:text-white transition-colors mb-6">
             <iconify-icon icon="ph:arrow-left-bold" aria-hidden="true"></iconify-icon>@Localizer["nav.blogs"]
         </a>
 
+        <div class="bg-white dark:bg-black p-6 sm:p-10 rounded-[15px] shadow-sm">
         <header class="mb-8">
             <h1 class="text-[clamp(26px,4vw,38px)] font-extrabold text-[#0B2036] dark:text-white mb-3 leading-tight">@Model.Title</h1>
             <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -160,6 +161,7 @@
                 </a>
             </aside>
         }
+        </div>
 
     </div>
 </main>

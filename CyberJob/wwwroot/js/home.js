@@ -23,7 +23,7 @@ function initSlider() {
     function stop() { clearInterval(timer); timer = null; }
     function start() {
         stop();
-        if (total > 1) timer = setInterval(() => show(current + 1), 3000);
+        if (total > 1) timer = setInterval(() => show(current + 1), 5000);
     }
     function go(index) { show(index); start(); }
 
