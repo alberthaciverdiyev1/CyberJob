@@ -1,0 +1,89 @@
+@*
+    Yeni il bəzəyi: ana səhifədə navbardan sallanan qarlı toplar.
+    Bayramdan sonra ləğv etmək üçün Home/Index.cshtml-dəki _NewYearToys sətrini və bu faylı silmək kifayətdir.
+*@
+@{
+    // Yeri (soldan, %), ipin uzunluğu və topun ölçüsü (px), rəngi, telefonda görünürmü
+    var toys = new (double Left, int String, int Size, string Color, bool OnPhone)[]
+    {
+        (6, 56, 48, "red", true),
+        (12, 98, 32, "gold", false),
+        (18, 30, 44, "green", true),
+        (82, 30, 44, "green", true),
+        (88, 98, 32, "gold", false),
+        (94, 56, 48, "red", true)
+    };
+
+    // İşıqlı tərəf, əsas rəng, kölgə, ən tünd kənar. Yaşıl saytın extraLightGreen rəngidir
+    var colors = new (string Name, string Light, string Main, string Shade, string Edge)[]
+    {
+        ("red", "#FF9D92", "#F02B36", "#9C0A18", "#4A030B"),
+        ("gold", "#FFF6D6", "#F2C75C", "#B07F2B", "#533709"),
+        ("green", "#A9FFEC", "#00D4AA", "#00766A", "#00302C")
+    };
+}
+<style>
+    .toys { position: absolute; inset: 0; pointer-events: none; --string: 1; --ball: 1; }
+    .toy { position: absolute; top: 0; left: calc(var(--x) * 1% - var(--s) * var(--ball) * 0.5px); width: calc(var(--s) * var(--ball) * 1px); transform-origin: top; animation: toy-swing var(--time) ease-in-out var(--delay) infinite alternate; }
+    .toy-string { width: 1px; height: calc(var(--l) * var(--string) * 1px); margin: auto; background: linear-gradient(#F3E2B933, #F3E2B9); }
+    .toy-ball { position: relative; transform-origin: top; animation: toy-tilt var(--time) ease-in-out calc(var(--delay) + 0.35s) infinite alternate; }
+    .toy-ball svg { display: block; width: 100%; overflow: visible; }
+    .toy-shine { position: absolute; left: 0; top: 34%; width: 52%; aspect-ratio: 1; background: #FFF; clip-path: polygon(50% 0, 53% 47%, 100% 50%, 53% 53%, 50% 100%, 47% 53%, 0 50%, 47% 47%); animation: toy-shine 4.5s ease-in-out var(--delay) infinite; }
+
+    @@keyframes toy-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+    @@keyframes toy-tilt { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+    @@keyframes toy-shine { 0%, 60%, 100% { transform: scale(0); opacity: 0; } 80% { transform: scale(1) rotate(45deg); opacity: 1; } }
+
+    /* Kiçik ekranda başlıq navbara yaxındır, iplər qısalır */
+    @@media (max-width: 1023px) { .toys { --string: 0.25; --ball: 0.75; } }
+    @@media (max-width: 639px) { .toys { --string: 0.12; --ball: 0.62; } .toy-desktop { display: none; } }
+    @@media (prefers-reduced-motion: reduce) { .toy, .toy-ball { animation: none; } .toy-shine { display: none; } }
+</style>
+<div class="toys" aria-hidden="true">
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            @foreach (var c in colors)
+            {
+                <radialGradient id="toy-@c.Name" cx="37%" cy="34%" r="76%">
+                    <stop offset="0" stop-color="@c.Light" /><stop offset=".28" stop-color="@c.Main" /><stop offset=".7" stop-color="@c.Shade" /><stop offset="1" stop-color="@c.Edge" />
+                </radialGradient>
+                <radialGradient id="toy-@(c.Name)-inner" cx="60%" cy="88%" r="46%">
+                    <stop offset="0" stop-color="@c.Light" stop-opacity=".75" /><stop offset="1" stop-color="@c.Main" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="toy-@(c.Name)-glow">
+                    <stop offset=".4" stop-color="@c.Main" stop-opacity=".26" /><stop offset=".65" stop-color="@c.Main" stop-opacity=".07" /><stop offset="1" stop-color="@c.Main" stop-opacity="0" />
+                </radialGradient>
+            }
+            <linearGradient id="toy-metal">
+                <stop offset="0" stop-color="#8C6A34" /><stop offset=".35" stop-color="#F3E2B9" /><stop offset=".7" stop-color="#C29D55" /><stop offset="1" stop-color="#6E5122" />
+            </linearGradient>
+            <linearGradient id="toy-gloss" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFF" stop-opacity=".9" /><stop offset="1" stop-color="#FFF" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="toy-snow" x2="0" y2="1">
+                <stop offset=".3" stop-color="#FFF" /><stop offset="1" stop-color="#C3DAEB" />
+            </linearGradient>
+        </defs>
+    </svg>
+    @for (var i = 0; i < toys.Length; i++)
+    {
+        var toy = toys[i];
+        <div class="toy @(toy.OnPhone ? "" : "toy-desktop")"
+             style="@FormattableString.Invariant($"--x:{toy.Left};--l:{toy.String};--s:{toy.Size};--time:{1.7 + toy.String / 130.0:0.00}s;--delay:-{i * 0.9:0.0}s")">
+            <div class="toy-string"></div>
+            <div class="toy-ball">
+                <svg viewBox="0 0 100 116">
+                    <circle cx="50" cy="66" r="100" fill="url(#toy-@(toy.Color)-glow)" />
+                    <circle cx="50" cy="5.5" r="4.2" fill="none" stroke="url(#toy-metal)" stroke-width="2.4" />
+                    <circle cx="50" cy="66" r="48" fill="url(#toy-@toy.Color)" />
+                    <circle cx="50" cy="66" r="48" fill="url(#toy-@(toy.Color)-inner)" />
+                    <ellipse cx="23" cy="68" rx="5.5" ry="13" transform="rotate(14 23 68)" fill="url(#toy-gloss)" />
+                    <path d="M8 45Q16 19 50 19.5Q84 19 92 45Q87 52 80 47Q73 40 67 47Q60 57 52 48Q45 40 38 48Q31 59 24 50Q16 42 8 45Z" fill="#0B2036" opacity=".28" />
+                    <path d="M7 42Q15 15 50 15.5Q85 15 93 42Q87 49 80 44Q73 37 67 44Q60 54 52 45Q45 37 38 45Q31 56 24 47Q16 39 7 42Z" fill="url(#toy-snow)" />
+                    <path d="M40 9.5h20q1.5 0 1.5 1.5v9.5h-23V11q0-1.5 1.5-1.5z" fill="url(#toy-metal)" />
+                </svg>
+                <div class="toy-shine"></div>
+            </div>
+        </div>
+    }
+</div>

@@ -14,64 +14,19 @@
     }
 }
 
-<div class="w-full mx-auto pt-8 sm:pt-16 bg-cyberMain dark:bg-black transition-colors duration-300">
+<div class="w-full mx-auto bg-cyberMain dark:bg-black transition-colors duration-300">
 
     @if (Layout != null)
     {
-        <h1 class="text-3xl sm:text-5xl flex justify-center text-white font-semibold mb-10 sm:mb-16 tracking-tight px-4 text-center">
-            @Localizer["rank.hero.title"]</h1>
-
-        <!-- Photo-based hero section -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 mb-16 sm:mb-20 gap-8 sm:gap-0">
-            <div class="flex flex-col items-center relative group px-4">
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-[#14516D]/60 rounded-full blur-[50px] opacity-80 group-hover:opacity-100 transition-opacity"></div>
-                <img src="~/images/winner.webp" width="233" height="237" class="relative z-10 w-auto h-48 sm:h-72 mb-4 sm:mb-6 drop-shadow-2xl" alt="Winner" loading="eager" decoding="async" asp-append-version="true">
-                <p class="relative z-10 text-sm sm:text-md text-white leading-relaxed max-w-[260px] text-center px-2">
-                    @Localizer["rank.hero.winner_prefix"] <span class="font-bold">@Localizer["rank.hero.winner_badge"]</span> @Localizer["rank.hero.winner_suffix"]
-                </p>
-            </div>
-            <div class="flex flex-col items-center relative group px-4">
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-[#14516D]/60 rounded-full blur-[50px] opacity-80 group-hover:opacity-100 transition-opacity"></div>
-                <img src="~/images/fly.webp" width="301" height="271" class="relative z-10 w-auto h-48 sm:h-72 mb-4 sm:mb-6 drop-shadow-2xl" alt="Fly" loading="eager" decoding="async" asp-append-version="true">
-                <p class="relative z-10 text-sm sm:text-md text-white leading-relaxed max-w-[260px] text-center px-2">
-                    @Localizer["rank.hero.active"]
-                </p>
-            </div>
-            <div class="flex flex-col items-center relative group px-4">
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-[#14516D]/60 rounded-full blur-[50px] opacity-80 group-hover:opacity-100 transition-opacity"></div>
-                <img src="~/images/strong.webp" width="317" height="208" class="relative z-10 w-auto h-48 sm:h-72 mb-4 sm:mb-6 drop-shadow-2xl" alt="Strong" loading="eager" decoding="async" asp-append-version="true">
-                <p class="relative z-10 text-sm sm:text-md text-white leading-relaxed max-w-[260px] text-center px-2">
-                    @Localizer["rank.hero.compete"]
-                </p>
-            </div>
-        </div>
-
-        <div class="relative w-full leading-[0] -mt-32 sm:-mt-48">
-            <svg viewBox="0 0 1440 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
-                <defs>
-                    <filter id="colorGlow" x="-20%" y="-20%" width="140%" height="300%">
-                        <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#14516D" flood-opacity="0.7"/>
-                    </filter>
-                </defs>
-
-                <path d="M0 20C360 200 1080 200 1440 20"
-                      stroke="#14516D"
-                      stroke-width="4"
-                      stroke-linecap="round"
-                      fill="none"
-                      filter="url(#colorGlow)"/>
-            </svg>
-        </div>
-
         string currentDate = Context.Request.Query["date"].ToString();
         if (string.IsNullOrEmpty(currentDate)) currentDate = "this_month";
 
         string activeClass = "bg-zinc-800 text-white font-semibold";
         string inactiveClass = "opacity-60 font-medium hover:opacity-100 transition";
 
-        <div class="w-full flex justify-center mt-6 sm:mt-12 md:mt-6 lg:mt-0 xl:-mt-6">
+        <div class="w-full flex justify-center pt-6">
             <div
-                class="inline-flex bg-black/40 backdrop-blur-md p-1 rounded-2xl mb-16 shadow-2xl border border-white/10 overflow-x-auto">
+                class="inline-flex bg-black/40 backdrop-blur-md p-1 rounded-2xl mb-6 shadow-2xl border border-white/10 overflow-x-auto">
                 <button hx-get="/rank?date=this_month" hx-target="#company-list-container" hx-push-url="true"
                         hx-on:click="updateTabClasses(this)"
                         class="filter-btn px-6 sm:px-16 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm text-white whitespace-nowrap @(currentDate == "this_month" ? activeClass : inactiveClass)">
@@ -97,14 +52,16 @@
     <div id="company-list-container">
         @if (Model.Companies != null && Model.Companies.Count >= 3)
         {
-            <div class="flex flex-row items-end justify-center gap-2 sm:gap-8 md:gap-12 px-2 mx-auto mb-16 sm:mb-12 sm:px-8 lg:px-36">
+            <h1 class="sr-only">@Localizer["nav.rankings"]</h1>
+            <div class="podium-stage mb-8">
+            <div class="flex flex-row items-end justify-center gap-2 sm:gap-8 px-2 sm:px-8">
 
                 <div class="w-1/3 sm:max-w-[300px] flex flex-col items-center relative order-2 md:order-1">
                     <div
-                        class="w-16 h-16 sm:w-28 sm:h-28 rounded-full bg-white p-1 border-[3px] sm:border-[6px] border-slate-400 mb-2 overflow-hidden shadow-lg flex items-center justify-center">
+                        class="w-16 h-16 sm:w-[88px] sm:h-[88px] rounded-full bg-white p-1 border-[3px] sm:border-[6px] border-slate-400 mb-2 overflow-hidden shadow-lg flex items-center justify-center">
                         <img src="@Model.Companies[1].Logo" width="112" height="112" class="w-[70%] h-[70%] object-contain" alt="Rank 2" loading="lazy" decoding="async">
                     </div>
-                    <h2 class="font-bold mb-1 sm:mb-2 text-[10px] sm:text-xl text-white text-center truncate w-full">@Model.Companies[1].Name</h2>
+                    <h2 class="font-bold mb-1 sm:mb-2 text-[10px] sm:text-lg text-white text-center truncate w-full">@Model.Companies[1].Name</h2>
 
                     <div class="relative w-full flex flex-col items-center">
                         <div
@@ -114,20 +71,20 @@
                         </div>
                         <div class="podium-gradient-silver h-6 sm:h-8 w-full podium-top"></div>
                         <div
-                            class="podium-gradient-silver w-full pt-4 sm:pt-10 pb-4 sm:pb-12 h-32 sm:h-64 flex flex-col items-center justify-between text-white shadow-xl relative">
+                            class="podium-gradient-silver w-full pt-4 sm:pt-10 pb-4 sm:pb-6 podium-box h-40 flex flex-col items-center justify-between text-white shadow-xl relative">
                             <span
                                 class="font-bold opacity-90 text-[8px] sm:text-base">@Model.Companies[1].VacancyCount @Localizer["rank.announcement"]</span>
-                            <span class="text-xl sm:text-8xl font-bold mb-4 sm:mb-8">2</span>
+                            <span class="text-xl sm:text-8xl font-bold mb-4 sm:mb-0">2</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="w-1/3 sm:max-w-[300px] flex flex-col items-center z-20 scale-100 sm:mb-10 order-1 md:order-2">
                     <div
-                        class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-white p-1 border-[4px] sm:border-[8px] border-yellow-500 mb-2 overflow-hidden shadow-[0_0_20px_rgba(234,179,8,0.4)] flex items-center justify-center">
+                        class="w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-full bg-white p-1 border-[4px] sm:border-[8px] border-yellow-500 mb-2 overflow-hidden shadow-[0_0_20px_rgba(234,179,8,0.4)] flex items-center justify-center">
                         <img src="@Model.Companies[0].Logo" width="112" height="112" class="w-[70%] h-[70%] object-contain" alt="Rank 1" loading="lazy" decoding="async">
                     </div>
-                    <h2 class="font-bold mb-1 sm:mb-2 text-[10px] sm:text-xl text-white text-center truncate w-full">@Model.Companies[0].Name</h2>
+                    <h2 class="font-bold mb-1 sm:mb-2 text-[10px] sm:text-lg text-white text-center truncate w-full">@Model.Companies[0].Name</h2>
 
                     <div class="relative w-full flex flex-col items-center">
                         <div
@@ -137,19 +94,19 @@
                         </div>
                         <div class="podium-gradient-gold h-8 w-full podium-top"></div>
                         <div
-                            class="podium-gradient-gold w-full pt-6 sm:pt-12 pb-6 sm:pb-12 h-40 sm:h-64 flex flex-col items-center justify-between text-white shadow-2xl relative">
+                            class="podium-gradient-gold w-full pt-6 sm:pt-12 pb-6 podium-box h-48 flex flex-col items-center justify-between text-white shadow-2xl relative">
                             <span class="font-bold text-[8px] sm:text-lg">@Model.Companies[0].VacancyCount @Localizer["rank.announcement"]</span>
-                            <span class="text-2xl sm:text-8xl font-bold mb-6 sm:mb-8">1</span>
+                            <span class="text-2xl sm:text-8xl font-bold mb-6 sm:mb-0">1</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="w-1/3 sm:max-w-[300px] flex flex-col items-center relative order-3">
                     <div
-                        class="w-16 h-16 sm:w-28 sm:h-28 rounded-full bg-white p-1 border-[3px] sm:border-[6px] border-orange-700 mb-2 overflow-hidden shadow-lg flex items-center justify-center">
+                        class="w-16 h-16 sm:w-[88px] sm:h-[88px] rounded-full bg-white p-1 border-[3px] sm:border-[6px] border-orange-700 mb-2 overflow-hidden shadow-lg flex items-center justify-center">
                         <img src="@Model.Companies[2].Logo" width="112" height="112" class="w-[70%] h-[70%] object-contain" alt="Rank 3" loading="lazy" decoding="async">
                     </div>
-                    <h2 class="font-bold mb-1 sm:mb-2 text-[10px] sm:text-xl text-white text-center truncate w-full">@Model.Companies[2].Name</h2>
+                    <h2 class="font-bold mb-1 sm:mb-2 text-[10px] sm:text-lg text-white text-center truncate w-full">@Model.Companies[2].Name</h2>
 
                     <div class="relative w-full flex flex-col items-center">
                         <div
@@ -159,38 +116,36 @@
                         </div>
                         <div class="podium-gradient-bronze h-6 sm:h-8 w-full podium-top"></div>
                         <div
-                            class="podium-gradient-bronze w-full pt-4 sm:pt-10 pb-4 sm:pb-8 h-32 sm:h-64 flex flex-col items-center justify-between text-white shadow-xl relative">
+                            class="podium-gradient-bronze w-full pt-4 sm:pt-10 pb-4 sm:pb-6 podium-box h-40 flex flex-col items-center justify-between text-white shadow-xl relative">
                             <span
                                 class="font-bold opacity-90 text-[8px] sm:text-base">@Model.Companies[2].VacancyCount @Localizer["rank.announcement"]</span>
-                            <span class="text-xl sm:text-8xl font-bold mb-4 sm:mb-8">3</span>
+                            <span class="text-xl sm:text-8xl font-bold mb-4 sm:mb-0">3</span>
                         </div>
                     </div>
                 </div>
             </div>
+            </div>
 
-            <div class="text-left w-full mt-8 sm:mt-12 px-4 sm:px-8 lg:px-36">
-                <div class="flex flex-col md:flex-row justify-end items-end md:items-center mb-4 gap-4">
-                    <div class="relative w-full md:w-80">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-50 text-white mt-0.5">
-                            <iconify-icon icon="ph:magnifying-glass"></iconify-icon>
-                        </span>
-                        <input type="text"
-                               name="search"
-                               placeholder="@Localizer["rank.search_placeholder"]" aria-label="@Localizer["rank.search_placeholder"]"
-                               class="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 rounded-xl outline-none bg-white/5 border border-white/10 text-white transition focus:border-white/30 text-sm">
-                    </div>
-                </div>
-
+            <div class="text-left w-full max-w-[992px] mx-auto px-4">
                 <div class="w-full overflow-x-auto">
                     <table
-                        class="w-full border-separate border-spacing-y-2 sm:border-spacing-y-3 min-w-[600px] sm:min-w-0">
+                        class="w-full border-separate border-spacing-y-2">
                         <thead class="text-white opacity-90 text-xs sm:text-sm tracking-wider">
                         <tr>
                             <th class="px-3 sm:px-8 font-semibold text-left">@Localizer["rank.rank"]</th>
-                            <th class="font-semibold text-left">@Localizer["rank.company"]</th>
-                            <th class="font-semibold text-center">@Localizer["rank.vacancies"]</th>
-                            <th class="font-semibold text-center hidden sm:table-cell">@Localizer["rank.views"]</th>
-                            <th class="px-3 sm:px-8 font-semibold text-right">@Localizer["rank.growth"]</th>
+                            <th class="font-semibold text-left">
+                                <div class="flex items-center justify-between gap-3">
+                                    @Localizer["rank.company"]
+                                    <div class="relative w-full max-w-[150px] sm:max-w-[260px]">
+                                        <iconify-icon icon="ph:magnifying-glass" class="absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></iconify-icon>
+                                        <input type="text"
+                                               id="rank-search"
+                                               placeholder="@Localizer["rank.search_placeholder"]" aria-label="@Localizer["rank.search_placeholder"]"
+                                               class="w-full pl-8 sm:pl-9 pr-3 py-2 rounded-lg outline-none bg-white/5 border border-white/10 text-white font-normal tracking-normal transition focus:border-white/30 text-xs sm:text-sm">
+                                    </div>
+                                </div>
+                            </th>
+                            <th class="px-3 sm:px-8 font-semibold text-right">@Localizer["rank.vacancies"]</th>
                         </tr>
                         </thead>
                         <tbody id="rank-rows">
@@ -199,21 +154,22 @@
                             int initialCount = 10;
                             int tableEnd = Math.Min(Model.Companies.Count, tableStart + initialCount);
                         }
-                        @for (int i = tableStart; i < tableEnd; i++)
+                        @* Bütün şirkətlər cədvəldədir, artığı gizlidir: "Daha çox" açır, axtarış hamısının içində tapır *@
+                        @for (int i = 0; i < Model.Companies.Count; i++)
                         {
                             var c = Model.Companies[i];
                             int displayRank = i + 1;
 
-                            <tr class="bg-tableColor/80 hover:bg-tableColor transition-all cursor-pointer shadow-lg group">
+                            <tr hidden="@(i < tableStart || i >= tableEnd)" class="bg-tableColor/80 hover:bg-tableColor transition-all cursor-pointer shadow-lg group">
                                 <td width="5"
-                                    class="py-2 sm:py-3 rounded-l-2xl font-bold text-center text-sm sm:text-lg @(displayRank <= 10 ? "text-yellow-500" : "text-white/60")">
+                                    class="py-2 rounded-l-xl font-bold text-center text-sm sm:text-base @(displayRank <= 10 ? "text-yellow-500" : "text-white/60")">
                                     @displayRank
                                 </td>
 
-                                <td class="py-2 sm:py-3">
+                                <td class="py-2">
                                     <div class="flex items-center gap-2 sm:gap-4">
                                         <div
-                                            class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 sm:p-1 flex items-center justify-center overflow-hidden border border-white/10 shadow-sm shrink-0">
+                                            class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white p-0.5 sm:p-1 flex items-center justify-center overflow-hidden border border-white/10 shadow-sm shrink-0">
                                             <img src="@c.Logo" width="40" height="40" class="w-[70%] h-[70%] object-contain" alt="@c.Name" loading="lazy" decoding="async">
                                         </div>
                                         <span
@@ -226,38 +182,22 @@
                                     </div>
                                 </td>
 
-                                <td class="py-2 sm:py-3 text-center text-xs sm:text-sm font-semibold text-white">
+                                <td class="py-2 pr-3 sm:pr-8 text-right rounded-r-xl text-xs sm:text-sm font-semibold text-white">
                                     @c.VacancyCount <span class="text-[10px] opacity-50 block font-normal sm:inline">@Localizer["rank.announcement"]</span>
-                                </td>
-
-                                <td class="py-2 sm:py-3 text-center text-xs sm:text-sm font-semibold text-white hidden sm:table-cell">
-                                    @c.VacancyCount
-                                </td>
-
-                                <td class="py-2 sm:py-3 pr-3 sm:pr-8 text-right rounded-r-2xl">
-                                    <span
-                                        class="bg-green-500/10 text-green-500 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-black whitespace-nowrap">
-                                        +1%
-                                    </span>
                                 </td>
                             </tr>
                         }
                         </tbody>
                     </table>
+                    <p id="rank-empty" hidden class="py-16 sm:py-20 opacity-50 text-white italic text-center px-4">@Localizer["rank.no_results"]</p>
                 </div>
             </div>
 
             <div id="load-more-container" class="flex justify-center mt-4 sm:mt-3 pb-8 sm:pb-0">
-                @if (Model.TotalCount > 10)
+                @if (Model.Companies.Count > tableEnd)
                 {
-                    string currentDate = Context.Request.Query["date"].ToString();
-                    if (string.IsNullOrEmpty(currentDate)) currentDate = "this_month";
-                    string currentSearch = Context.Request.Query["search"].ToString() ?? "";
-
-                    <button hx-get="/rank?date=@currentDate&search=@currentSearch&skip=13"
-                            hx-target="#rank-rows"
-                            hx-swap="beforeend"
-                            class="bg-buttonGreen hover:bg-darkGreen px-8 sm:px-10 py-3 sm:py-4 text-white text-base sm:text-lg rounded-lg font-bold">
+                    <button type="button" id="rank-more" data-shown="@tableEnd"
+                            class="bg-buttonGreen hover:bg-darkGreen px-8 py-3 text-white text-sm sm:text-base rounded-lg font-bold">
                         @Localizer["rank.more_button"]
                     </button>
                 }
@@ -274,43 +214,45 @@
     {
         @if (Model.Faqs != null && Model.Faqs.Count > 0)
         {
-            <div class="text-center mb-8 sm:mb-12 mt-16 sm:mt-32 px-4">
-                <h2 class="text-2xl sm:text-4xl font-black text-white mb-3 sm:mb-4">@Localizer["rank.faq_title"]</h2>
-                <p class="text-white/60 text-base sm:text-lg">@Localizer["rank.faq_subtitle"]</p>
+            <div class="text-center mb-8 mt-12 sm:mt-16 px-4">
+                <h2 class="text-2xl sm:text-[28px] font-bold text-white mb-2">@Localizer["rank.faq_title"]</h2>
+                <p class="text-white/60 text-base">@Localizer["rank.faq_subtitle"]</p>
             </div>
         }
 
-        <div class="space-y-4 mb-16 sm:mb-20 text-left px-4 sm:px-8 lg:px-36 mx-auto ">
+        <div class="space-y-3 mb-10 text-left max-w-[992px] mx-auto px-4">
             @foreach (FaqDto faq in Model.Faqs)
             {
-                <div class="faq-item border bg-tableColor border-[#16B8C2]/60 shadow-[0_0_10px_rgba(22,184,194,0.25)] hover:border-[#16B8C2] hover:shadow-[0_0_20px_rgba(22,184,194,0.6)] transition-all duration-300 text-white rounded-2xl cursor-pointer"
+                <div class="faq-item border bg-tableColor border-[#16B8C2]/60 shadow-[0_0_10px_rgba(22,184,194,0.25)] hover:border-[#16B8C2] hover:shadow-[0_0_20px_rgba(22,184,194,0.6)] transition-all duration-300 text-white rounded-xl cursor-pointer"
                      onclick="this.classList.toggle('active')">
-                    <div class="flex justify-between items-center p-4 sm:p-6">
+                    <div class="flex justify-between items-center p-4 sm:px-6">
                         <h3 class="font-semibold text-sm sm:text-base pr-4">@faq.Question</h3>
                         <iconify-icon icon="ph:caret-down-bold"
                                       class="text-[#1A998D] transition-transform duration-300 shrink-0"></iconify-icon>
                     </div>
                     <div class="faq-answer px-4 sm:px-6 text-gray-400 text-sm sm:text-sm leading-relaxed">
-                        <div class="pb-4 sm:pb-6">@faq.Answer</div>
+                        <div class="pb-4">@faq.Answer</div>
                     </div>
                 </div>
             }
 
         </div>
+        <div class="max-w-[992px] mx-auto px-4 pb-12 sm:pb-16">
         <div
-            class="flex flex-col items-center mx-4 sm:mx-8 lg:mx-36 justify-center bg-tableColor border border-lightGreen text-white rounded-2xl p-6 sm:p-12">
+            class="flex flex-col items-center justify-center bg-tableColor border border-lightGreen text-white rounded-2xl p-6 sm:p-8">
             <p class="text-lg sm:text-xl mb-2">@Localizer["rank.help_title"]</p>
 
-            <p class="text-sm sm:text-md opacity-60 mb-6 sm:mb-8 text-center max-w-md">
+            <p class="text-sm sm:text-md opacity-60 mb-6 text-center max-w-md">
                 @Localizer["rank.help_subtitle"]
             </p>
 
             <a asp-controller="StaticPage" asp-action="Contact">
                 <button
-                    class="bg-buttonGreen hover:bg-darkGreen px-8 sm:px-10 py-3 sm:py-4 text-white text-base sm:text-lg rounded-xl font-bold shadow-lg transition-colors">
+                    class="bg-buttonGreen hover:bg-darkGreen px-8 py-3 text-white text-sm sm:text-base rounded-xl font-bold shadow-lg transition-colors">
                     @Localizer["rank.contact_button"]
                 </button>
             </a>
+        </div>
         </div>
     }
 </div>
@@ -328,6 +270,33 @@
                 clickedElement.classList.remove('opacity-60', 'font-medium');
                 clickedElement.classList.add('bg-zinc-800', 'font-semibold');
             }
+
+            // "mektebi" yazanda "Məktəbi" də tapılsın
+            const plainText = text => text.trim().toLocaleLowerCase('az').normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '').replace(/ə/g, 'e').replace(/ı/g, 'i');
+
+            // İlk 3 şirkət yuxarıdakı pillələrdədir, cədvəldə yalnız axtarışda görünür
+            function updateRankRows() {
+                const rows = [...document.querySelectorAll('#rank-rows > tr')];
+                const search = plainText(document.getElementById('rank-search').value);
+                const more = document.getElementById('rank-more');
+                const shown = more ? Number(more.dataset.shown) : rows.length;
+                rows.forEach((row, i) => {
+                    row.hidden = search ? !plainText(row.cells[1].textContent).includes(search) : i < 3 || i >= shown;
+                });
+                document.getElementById('rank-empty').hidden = !search || rows.some(row => !row.hidden);
+                if (more) more.hidden = !!search || shown >= rows.length;
+            }
+
+            // Aylıq / Ötən ay düymələri siyahını yeniləyir, ona görə dinləyicilər document-dədir
+            document.addEventListener('input', e => {
+                if (e.target.id === 'rank-search') updateRankRows();
+            });
+            document.addEventListener('click', e => {
+                if (e.target.id !== 'rank-more') return;
+                e.target.dataset.shown = Number(e.target.dataset.shown) + 10;
+                updateRankRows();
+            });
         </script>
     }
 }

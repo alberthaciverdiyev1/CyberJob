@@ -1,101 +1,83 @@
-@using CyberJob.DTOs
 @inject CyberJob.Helpers.SettingHelper SettingHelper
+@{
+    const string linkClass = "hover:text-cyberGreen transition-colors";
+    // Ünvanlar admin paneldəndir, boş olanın ikonu göstərilmir
+    var socials = new (string Key, string Name, string Icon)[]
+    {
+        ("whatsapp_number", "WhatsApp", "vpicon.png"),
+        ("telegram_number", "Telegram", "tgicon.png"),
+        ("instagram_url", "Instagram", "instaicon.png"),
+        ("facebook_url", "Facebook", "fbicon.png"),
+        ("linkedin_url", "LinkedIn", "ri:linkedin-fill"),
+        ("tiktok_url", "TikTok", "ph:tiktok-logo-fill"),
+        ("youtube_url", "YouTube", "ph:youtube-logo-fill"),
+        ("twitter_url", "Twitter / X", "ph:x-logo-fill")
+    };
+}
 
 <partial name="../Sections/_MobileMenu"/>
 
-<footer class="w-full bg-[#0B2036] dark:bg-black pt-8 sm:pt-10 pb-6 text-white border-t border-white/5 transition-all">
+<footer class="w-full bg-[#0B2036] dark:bg-black pt-8 sm:pt-10 lg:pt-14 pb-6 lg:pb-8 text-white border-t border-white/5 transition-all">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div class="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-6 lg:gap-10 pb-6 sm:pb-8 border-b border-white/10">
-            <div class="col-span-2 lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 lg:flex lg:justify-between gap-x-6 gap-y-8 pb-8 lg:pb-16">
+            <div class="col-span-2">
                 @* Yeni il loqosu. Bayramdan sonra geri: cyberlogo.png, height="102" *@
-                <img src="~/images/cyberlogo-newyear.webp" width="549" height="155" alt="CyberJob Logo" class="w-[150px] sm:w-[160px] h-auto object-contain" loading="lazy" decoding="async" asp-append-version="true">
-                <div class="space-y-2">
-                    <p class="text-gray-300 text-[14px] sm:text-[15px] leading-relaxed">
-                        @Localizer["footer.tagline"]
-                    </p>
+                <img src="~/images/cyberlogo-newyear.webp" width="549" height="155" alt="CyberJob Logo" class="w-[150px] sm:w-[160px] lg:w-[190px] h-auto object-contain" loading="lazy" decoding="async" asp-append-version="true">
+                <p class="mt-4 lg:mt-5 max-w-sm lg:max-w-[300px] text-gray-300 text-[14px] sm:text-[15px] lg:text-[16px] leading-relaxed">
+                    @Localizer["footer.tagline"]
+                </p>
+            </div>
+            <div>
+                <h2 class="font-bold text-[14px] sm:text-[15px] lg:text-base mb-3 sm:mb-4 lg:mb-6 uppercase tracking-widest">@Localizer["footer.links"]</h2>
+                <nav class="flex flex-col items-start gap-2 sm:gap-2.5 lg:gap-4 text-gray-300 text-[14px] sm:text-[15px] lg:text-base">
+                    <a asp-controller="Vacancy" asp-action="Index" class="@linkClass">@Localizer["nav.vacancies"]</a>
+                    <a asp-controller="Company" asp-action="Index" class="@linkClass">@Localizer["nav.companies"]</a>
+                    <a asp-controller="Rank" asp-action="Index" class="@linkClass">@Localizer["nav.rankings"]</a>
+                    <a asp-controller="Blog" asp-action="Index" class="@linkClass">@Localizer["nav.blogs"]</a>
+                </nav>
+            </div>
+            <div>
+                <h2 class="font-bold text-[14px] sm:text-[15px] lg:text-base mb-3 sm:mb-4 lg:mb-6 uppercase tracking-widest">@Localizer["footer.info"]</h2>
+                <nav class="flex flex-col items-start gap-2 sm:gap-2.5 lg:gap-4 text-gray-300 text-[14px] sm:text-[15px] lg:text-base">
+                    <a asp-controller="StaticPage" asp-action="About" class="@linkClass">@Localizer["footer.about"]</a>
+                    <a asp-controller="StaticPage" asp-action="Services" class="@linkClass">@Localizer["nav.services"]</a>
+                    <a asp-controller="StaticPage" asp-action="Advertise" class="@linkClass">@Localizer["footer.advertise"]</a>
+                    <a asp-controller="StaticPage" asp-action="Contact" class="@linkClass">@Localizer["footer.contact"]</a>
+                </nav>
+            </div>
+            <div class="col-span-2">
+                <h2 class="font-bold text-[14px] sm:text-[15px] lg:text-base mb-3 sm:mb-4 lg:mb-6 uppercase tracking-widest">@Localizer["contact.follow_us"]</h2>
+                <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+                    <filter id="footer-social-tint" color-interpolation-filters="sRGB">
+                        <feColorMatrix type="matrix" values="0 0 0 0 0  -0.831 0 0 0 0.831  -0.667 0 0 0 0.667  0 0 0 1 0"/>
+                    </filter>
+                </svg>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-[10px]">
+                    @foreach (var (key, name, icon) in socials)
+                    {
+                        var url = await SettingHelper.GetSocialUrl(key);
+                        if (string.IsNullOrEmpty(url)) continue;
+
+                        <a href="@url" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="@name">
+                            @if (icon.EndsWith(".png"))
+                            {
+                                <img src="~/images/@icon" width="40" height="40" alt="@name" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
+                            }
+                            else
+                            {
+                                <iconify-icon icon="@icon" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
+                            }
+                        </a>
+                    }
                 </div>
             </div>
-            <div class="lg:col-span-3">
-                <h2 class="font-bold text-[14px] sm:text-[15px] mb-3 sm:mb-4 uppercase tracking-widest">@Localizer["footer.links"]</h2>
-                <nav class="flex flex-col gap-2 sm:gap-2.5 text-gray-300 text-[14px] sm:text-[15px]">
-                    <a asp-controller="Vacancy" asp-action="Index" class="hover:text-cyberGreen transition-colors">@Localizer["nav.vacancies"]</a>
-                    <a asp-controller="Rank" asp-action="Index" class="hover:text-cyberGreen transition-colors">@Localizer["nav.rankings"]</a>
-                    <a href="/privacy" class="hover:text-cyberGreen transition-colors">@Localizer["footer.privacy"]</a>
-                    <a asp-controller="Company" asp-action="Index" class="hover:text-cyberGreen transition-colors">@Localizer["nav.companies"]</a>
-                    <a asp-controller="Blog" asp-action="Index" class="hover:text-cyberGreen transition-colors">@Localizer["footer.blog"]</a>
-                    <a asp-controller="StaticPage" asp-action="Advertise" class="hover:text-cyberGreen transition-colors">@Localizer["footer.advertise"]</a>
-                </nav>
-            </div>
-            <div class="lg:col-span-4">
-                <h2 class="font-bold text-[14px] sm:text-[15px] mb-3 sm:mb-4 uppercase tracking-widest">@Localizer["footer.info"]</h2>
-                <nav class="flex flex-col gap-2 sm:gap-2.5 text-gray-300 text-[14px] sm:text-[15px]">
-                    <a asp-controller="StaticPage" asp-action="UserAgreement" class="hover:text-cyberGreen transition-colors">@Localizer["footer.user_agreement"]</a>
-                    <a asp-controller="StaticPage" asp-action="About" class="hover:text-cyberGreen transition-colors">@Localizer["footer.about"]</a>
-                    <a asp-controller="StaticPage" asp-action="Services" class="hover:text-cyberGreen transition-colors">@Localizer["footer.services"]</a>
-                    <a asp-controller="StaticPage" asp-action="Privacy" class="hover:text-cyberGreen transition-colors">@Localizer["footer.privacy_terms"]</a>
-                    <a asp-controller="StaticPage" asp-action="Contact" class="hover:text-cyberGreen transition-colors">@Localizer["footer.contact"]</a>
-                </nav>
-            </div>
         </div>
-        <div class="pt-5 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="text-gray-400 text-[13px] sm:text-[14px] font-medium text-center md:text-left">
-                @Localizer["footer.copyright"]
-            </div>
-            <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
-                <filter id="footer-social-tint" color-interpolation-filters="sRGB">
-                    <feColorMatrix type="matrix" values="0 0 0 0 0  -0.831 0 0 0 0.831  -0.667 0 0 0 0.667  0 0 0 1 0"/>
-                </filter>
-            </svg>
-            <div class="flex items-center gap-2 sm:gap-[10px] flex-wrap justify-center">
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("whatsapp_number")))
-                {
-                    <a href="@(await SettingHelper.GetSocialUrl("whatsapp_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="WhatsApp">
-                        <img src="~/images/vpicon.png" width="41" height="40" alt="WhatsApp" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("telegram_number")))
-                {
-                    <a href="@(await SettingHelper.GetSocialUrl("telegram_number"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Telegram">
-                        <img src="~/images/tgicon.png" width="40" height="40" alt="Telegram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("instagram_url")))
-                {
-                    <a href="@(await SettingHelper.Get("instagram_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Instagram">
-                        <img src="~/images/instaicon.png" width="40" height="40" alt="Instagram" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("facebook_url")))
-                {
-                    <a href="@(await SettingHelper.Get("facebook_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Facebook">
-                        <img src="~/images/fbicon.png" width="40" height="40" alt="Facebook" class="w-[30px] sm:w-[32px] h-[30px] sm:h-[32px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("linkedin_url")))
-                {
-                    <a href="@(await SettingHelper.Get("linkedin_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="LinkedIn">
-                        <img src="~/images/lnkicon.png" width="40" height="40" alt="LinkedIn" class="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] object-contain dark:[filter:url(#footer-social-tint)] transition-transform group-hover:scale-110" loading="lazy" decoding="async" asp-append-version="true">
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("tiktok_url")))
-                {
-                    <a href="@(await SettingHelper.Get("tiktok_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="TikTok">
-                        <iconify-icon icon="ph:tiktok-logo-fill" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("youtube_url")))
-                {
-                    <a href="@(await SettingHelper.Get("youtube_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="YouTube">
-                        <iconify-icon icon="ph:youtube-logo-fill" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
-                    </a>
-                }
-                @if (!string.IsNullOrEmpty(await SettingHelper.Get("twitter_url")))
-                {
-                    <a href="@(await SettingHelper.Get("twitter_url"))" class="w-[36px] sm:w-[40px] h-[36px] sm:h-[40px] bg-white rounded-md flex items-center justify-center hover:bg-cyberGreen dark:bg-black dark:hover:bg-black dark:border dark:border-lightBlue/60 dark:hover:border-lightBlue dark:shadow-[0_0_8px_rgba(45,156,219,0.35)] dark:hover:shadow-[0_0_16px_rgba(45,156,219,0.75)] transition-all group overflow-hidden" target="_blank" rel="noopener noreferrer" title="Twitter / X">
-                        <iconify-icon icon="ph:x-logo-fill" class="text-black dark:text-extraLightGreen text-lg sm:text-xl transition-transform group-hover:scale-110"></iconify-icon>
-                    </a>
-                }
-            </div>
+        <div class="pt-5 lg:pt-7 border-t border-white/10 flex flex-col-reverse lg:flex-row lg:justify-between gap-3 text-gray-400 text-[13px] sm:text-[14px] font-medium">
+            <p class="text-balance">@Localizer["footer.copyright"]</p>
+            <nav class="grid grid-cols-2 lg:flex gap-x-6 lg:gap-x-8">
+                <a asp-controller="StaticPage" asp-action="UserAgreement" class="@linkClass">@Localizer["footer.user_agreement"]</a>
+                <a asp-controller="StaticPage" asp-action="Privacy" class="@linkClass">@Localizer["footer.privacy_terms"]</a>
+            </nav>
         </div>
     </div>
 </footer>

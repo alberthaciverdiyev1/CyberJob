@@ -15,10 +15,10 @@
 {
     <a href="/vacancies/@vacancy.RouteKey"
        class="block relative bg-white dark:bg-black shadow-sm
-                flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-6 py-4 sm:py-0 transition-all
+                flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-6 py-4 sm:py-1.5 transition-all
                 hover:shadow-md cursor-pointer
                  w-full no-underline min-h-24 rounded-3xl mb-3 overflow-hidden
-                     @(vacancy.IsPremium ? "premium-card pt-8 sm:pt-0" : "border-2 border-white dark:border-zinc-800 hover:border-extraLightGreen dark:hover:border-extraLightGreen bg-white dark:bg-black")
+                     @(vacancy.IsPremium ? "premium-card pt-8 sm:pt-1.5" : "border-2 border-white dark:border-zinc-800 hover:border-extraLightGreen dark:hover:border-extraLightGreen bg-white dark:bg-black")
                 ">
         @if (vacancy.IsPremium)
         {
@@ -42,9 +42,8 @@
                     {
                         <iconify-icon icon="material-symbols:verified" class="text-[#2D9CDB] shrink-0"></iconify-icon>
                     }
-                    <span>@vacancy.CityName</span>
                 </p>
-                <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5 sm:mt-1 font-semibold">
+                <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-5 text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5 sm:mt-1 font-semibold">
                     <span class="flex items-center gap-1 sm:gap-1.5">
                         <iconify-icon icon="ph:clock" class="text-base sm:text-lg"></iconify-icon>
                         @vacancy.CreatedAt?.ToString("dd.MM.yyyy")
@@ -53,6 +52,7 @@
                         <iconify-icon icon="ph:eye" class="text-base sm:text-lg"></iconify-icon>
                         @Localizer.Get("company.view_count", vacancy.ViewCount)
                     </span>
+                    <span>@vacancy.CityName</span>
                 </div>
             </div>
         </div>
