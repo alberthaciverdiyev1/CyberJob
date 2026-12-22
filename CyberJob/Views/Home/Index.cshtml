@@ -63,16 +63,25 @@
     }
 }
 
-@* Hero: arxa fon şəkli götürülüb, yalnız tünd fon qalır *@
+@* Hero: arxadakı şəkil admin paneldən gəlir (home_hero banneri), banner yoxdursa tünd fon qalır *@
 <section class="relative pt-16 sm:pt-28 lg:pt-[220px] pb-16 sm:pb-20 lg:pb-32 overflow-hidden bg-[#0B2036] dark:bg-black">
 
+    @if (!string.IsNullOrEmpty(Model.HeroBanner?.Image))
+    {
+        <img src="@Model.HeroBanner.Image" alt="" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover">
+    }
+
     <div class="absolute inset-0 bg-black/40 pointer-events-none z-0"></div>
+
+    @if (!string.IsNullOrEmpty(Model.HeroBanner?.Link))
+    {
+        <a href="@Model.HeroBanner.Link" target="_blank" rel="noopener noreferrer" aria-label="@Localizer["banner.more"]" class="absolute inset-0 z-[1]"></a>
+    }
 
     <div
         class="absolute left-[25%] bottom-[10%] w-[500px] h-[500px] bg-cyberGreen/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
 
-    <partial name="_NewYearToys" />
-    <partial name="_NewYearSanta" />
+    <partial name="Holidays/@ViewData["Holiday"]/_HomeHero" optional="true" />
 
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
         <div class="max-w-4xl mb-8 sm:mb-12">
@@ -116,7 +125,7 @@
                     var banner = item.Banner;
                     // İlk banner LCP elementidir — dərhal yüklənir; qalanları lazy.
                     var bannerLoading = item.Index == 0 ? "eager" : "lazy";
-                    var bannerPriority = item.Index == 0 ? "high" : "auto";
+                    var bannerPriority = item.Index == 0 && Model.HeroBanner?.Image == null ? "high" : "auto";
                     <div class="swiper-slide relative">
                         @if (!string.IsNullOrEmpty(banner.Link))
                         {
