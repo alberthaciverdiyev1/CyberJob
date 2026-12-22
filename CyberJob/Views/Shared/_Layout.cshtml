@@ -200,8 +200,7 @@
 @Html.Raw(await SettingHelper.GetScript("footer"))
 
 <script src="~/js/theme.js" asp-append-version="true"></script>
-@* Yeni il: vakansiya kartlarında qar. Bayramdan sonra bu sətri sil. *@
-<partial name="_NewYearSnow" />
+<partial name="Holidays/@ViewData["Holiday"]/_AllPages" optional="true" />
 
 <!-- Scroll to Top Button -->
 <button id="scroll-to-top"

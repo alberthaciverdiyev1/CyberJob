@@ -21,8 +21,7 @@
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <div class="grid grid-cols-2 lg:flex lg:justify-between gap-x-6 gap-y-8 pb-8 lg:pb-16">
             <div class="col-span-2">
-                @* Yeni il loqosu. Bayramdan sonra geri: cyberlogo.png, height="102" *@
-                <img src="~/images/cyberlogo-newyear.webp" width="549" height="155" alt="CyberJob Logo" class="w-[150px] sm:w-[160px] lg:w-[190px] h-auto object-contain" loading="lazy" decoding="async" asp-append-version="true">
+                <partial name="Holidays/@ViewData["Holiday"]/_Logo" fallback-name="_Logo" model='"w-[150px] sm:w-[160px] lg:w-[190px]"' />
                 <p class="mt-4 lg:mt-5 max-w-sm lg:max-w-[300px] text-gray-300 text-[14px] sm:text-[15px] lg:text-[16px] leading-relaxed">
                     @Localizer["footer.tagline"]
                 </p>

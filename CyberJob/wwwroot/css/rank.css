@@ -16,6 +16,7 @@
 /* İlk ekranı yalnız üçlük tutur, cədvəl sürüşdürəndə görünür (195px: header və ay düymələri) */
 .podium-stage {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* uzun şirkət adı səhifəni telefonda enliləşdirməsin */
     align-content: center;
     min-height: calc(100vh - 195px);
 }
