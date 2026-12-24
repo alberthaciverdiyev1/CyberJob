@@ -93,9 +93,8 @@
                         <div class="@(isPopular
                             ? "bg-gradient-to-b from-[#004d40] to-[#003d33] dark:from-[#003d33] dark:to-[#002d26] rounded-[24px] p-4 text-center mb-5"
                             : "bg-[#eff1f3] dark:bg-[#173035] rounded-[24px] p-4 text-center mb-5")">
-                            <div class="flex justify-between items-center mb-3">
+                            <div class="flex justify-center mb-3">
                                 <span class="bg-white dark:bg-black text-black dark:text-white px-4 py-1 rounded-full text-xs font-bold shadow-sm">@subscription.Name</span>
-                                <span class="bg-[#00e676] text-black text-[11px] font-bold px-3 py-1 rounded-full tracking-wide">@Localizer["services.first_month"]</span>
                             </div>
                             @if (subscription.HasActiveDiscount)
                             {
